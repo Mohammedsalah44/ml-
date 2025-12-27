@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nursing Administration Exam Schedule</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Base Styles & Reset */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            outline: none;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600; /* Mandatory: Bold/Clear text */
+            color: #1a1a1a; /* Mandatory: Dark color */
+            background: linear-gradient(45deg, #FFD700, #ffffff, #FFD700);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Animations */
+        .fade-in-up {
+            animation: fadeInUp 0.8s ease-out forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Layout Containers */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Header Section */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #000;
+            border: 2px solid #000;
+            padding: 5px 15px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .header-info {
+            text-align: left;
+            font-size: 1rem;
+            line-height: 1.4;
+        }
+
+        /* Course Title Section */
+        .course-title {
+            text-align: center;
+            margin-bottom: 25px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .course-title h1 {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+        }
+
+        .course-meta {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            font-size: 1rem;
+            color: #333;
+        }
+
+        /* Countdown & Stats */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        #countdown-text {
+            font-size: 1.3rem;
+            font-weight: 700;
+            transition: color 0.3s;
+        }
+
+        /* Hall Mapping Legend */
+        .hall-mapping {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            font-size: 1rem;
+        }
+        
+        .hall-mapping span {
+            margin: 0 8px;
+            font-weight: 700;
+        }
+
+        /* Search Input */
+        .search-container {
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 1.1rem;
+            border: 2px solid #333;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.95);
+            font-weight: 600;
+            font-family: 'Cairo', sans-serif;
+            transition: box-shadow 0.3s;
+        }
+
+        input[type="text"]:focus {
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
+        }
+
+        /* Results Section */
+        #results-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            padding-bottom: 50px;
+        }
+
+        /* Student Card */
+        .student-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            border-top: 5px solid #FFD700;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* 2 columns */
+            gap: 10px;
+        }
+
+        /* 7 Distinct Boxes Requirement */
+        .info-box {
+            background: #f4f4f4;
+            padding: 10px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+
+        .info-box.full-width {
+            grid-column: span 2;
+        }
+
+        .info-label {
+            font-size: 0.8rem;
+            color: #555;
+            margin-bottom: 2px;
+        }
+
+        .info-value {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #000;
+            word-break: break-all;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: auto;
+            text-align: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            color: #fff;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        /* Responsive Tweaks */
+        @media (max-width: 600px) {
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .header-info {
+                text-align: right;
+                width: 100%;
+            }
+            .logo {
+                width: 100%;
+                text-align: center;
+            }
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            .course-meta {
+                flex-direction: column;
+                gap: 5px;
+            }
+            .card-grid {
+                grid-template-columns: 1fr; /* Stack boxes on small mobile */
+            }
+            .info-box.full-width {
+                grid-column: span 1;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Header -->
+    <header class="fade-in-up">
+        <div class="logo">KSIU</div>
+        <div class="header-info">
+            <h2>By Mohamed Salah</h2>
+        </div>
+    </header>
+
+    <!-- Course Info -->
+    <section class="course-title fade-in-up" style="animation-delay: 0.1s;">
+        <h1 id="course-name">Nursing Administration (theory) - (Online)</h1>
+        <div class="course-meta">
+            <span id="course-code">Code: PCA331</span>
+            <span id="exam-date">Date: 2025-12-31</span>
+            <span id="exam-day">Day: الأربعاء</span>
+        </div>
+    </section>
+
+    <!-- Stats & Countdown -->
+    <section class="info-grid fade-in-up" style="animation-delay: 0.2s;">
+        <div class="info-card">
+            <div class="info-label">عدد الطلاب المسجلين</div>
+            <div id="total-students" class="info-value" style="font-size: 1.5rem;">0</div>
+        </div>
+        <div class="info-card">
+            <div class="info-label">الوقت المتبقي</div>
+            <div id="countdown-text">جاري الحساب...</div>
+        </div>
+    </section>
+
+    <!-- Hall Mapping Legend -->
+    <section class="hall-mapping fade-in-up" style="animation-delay: 0.3s;">
+        تحويلات القاعات: <span>A → L3</span> <span>B → L4</span> <span>C → L2</span> <span>D → L1A</span> <span>E → L1B</span>
+    </section>
+
+    <!-- Search -->
+    <div class="search-container fade-in-up" style="animation-delay: 0.4s;">
+        <input type="text" id="search-input" placeholder="ID & NAME" autocomplete="off">
+    </div>
+
+    <!-- Results -->
+    <div id="results-container"></div>
+
+    <!-- Footer -->
+    <footer>
+        Final Exams - Nursing Level 3
+    </footer>
+</div>
+
+<script>
+    // Data Extraction - Literal copy from provided text
+    // Files: L1b, L2, L3, L4
+    // Meta: Date: 2025-12-31, Time: 12:00 PM to 01:00 PM, Course: PCA331
+    const studentsData = [
+        // L1b (File 50)
+        { id: "222100904", sitNr: "71", name: "Nehal Mohamad Ahmed Ismail", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "222100913", sitNr: "72", name: "Ahmed Emad Abd Elfatah Ebrahim", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "222100915", sitNr: "73", name: "Shorouk Mohamed Elsayed Abulwafa Elsayed", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "222100919", sitNr: "74", name: "Jihad Medhat Naji Mohamad", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "222100925", sitNr: "75", name: "Ahmed Gaber Salah Alden Abdul Qadir", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "222100933", sitNr: "76", name: "Nourhan Hussein Musa Jebali", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "222100937", sitNr: "77", name: "Elsyed Reda Abdelmawgod Ahmed", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "222100938", sitNr: "78", name: "Mohamed Mustafa Ibrahem Mohamed Elsherbiny", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "222100942", sitNr: "79", name: "Haneen Ahmed Ahmed Altor", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "222100991", sitNr: "80", name: "Mohamed Aboalkher Riad Gaber", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "222100994", sitNr: "81", name: "Youssif Emad Youssif Amin Heiba", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "222101026", sitNr: "82", name: "Omr Abd Elkriam Fawzy Abdelkarim Nofl", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100900", sitNr: "83", name: "Abdalrazik Ali Ali Abdalrazik Almegaes", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100901", sitNr: "84", name: "Abdelaziz Bayome Bayome Abdelaziz Abdeldaym", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100903", sitNr: "85", name: "Ahmed Mahamoud Salah Mostafa Sayed Ahmed", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100905", sitNr: "86", name: "Alaa Ashraf Ashraf Salah Mohamed", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100906", sitNr: "87", name: "Fatma Hesham Abdelelah Ahmed Emran", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100907", sitNr: "88", name: "Hasnaa Gamal Ali El Sheikh", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100908", sitNr: "89", name: "Ibrahim Nazeh Nazeh Ibrahim Metwally", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100909", sitNr: "90", name: "Jihad Mahmoud Said Ali Salem", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100910", sitNr: "91", name: "Mohamed Atef Abdel Fattah Hussein", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100911", sitNr: "92", name: "Mohamed Ebrahim Ebrahim Rageb Metwaly", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100914", sitNr: "93", name: "Mostafa Taha Taha Abd Almonem", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100916", sitNr: "94", name: "Rahma Muhammad Rabie Ahmed Ali", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100918", sitNr: "95", name: "Rahma Al-Rifai Ibrahim Al-Desouki", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100920", sitNr: "96", name: "Nour Saeed Sayed Ali Salem", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100921", sitNr: "97", name: "Sultan Abdul Rahim Muhammad Al-Wakil", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100923", sitNr: "98", name: "Alaa Abdelkhalek Meshref Nasralla Khamis", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100924", sitNr: "99", name: "Elsayed Elsaed Elsaed Farouk Attia", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100925", sitNr: "100", name: "Mena Muhammad Abdel Aziz Attia Muhammad", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100926", sitNr: "101", name: "Sondos Haythm Mohamad Moktar Goneme Elshekha", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100927", sitNr: "102", name: "Abanob Amil Amil Wahba Zakhary", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100931", sitNr: "103", name: "Abdelrahman Atef Atef Ramadan Elmekawy", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100933", sitNr: "104", name: "Abdul Rahman Khaled Ali Mohamed", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100934", sitNr: "105", name: "Abdul Rahman Munji Al-Sayyed", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100937", sitNr: "106", name: "Abeer Hassn Mohamed Hassn Haraz", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100938", sitNr: "107", name: "Abullah Ragab Ragab Sharnouby Abdelsalam", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100939", sitNr: "108", name: "Ahmed Abd Al Raouf Fouad Al Awar", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100940", sitNr: "109", name: "Ahmed Abdallah Abdallah Mahmoud Abdallah", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100941", sitNr: "110", name: "Ahmed Abdallah Abdallah Mohamed Elsayed", hall: "L1b", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+
+        // L2 (File 51)
+        { id: "223100942", sitNr: "111", name: "Ahmed Abdel Nabi Mohamed Ibrahim Mohamed", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100943", sitNr: "112", name: "Ahmed Abdel Abdo Abu Zaid", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100944", sitNr: "113", name: "Ahmed Ali Ali Hussein Mohamed", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100945", sitNr: "114", name: "Ahmed Ali Mohamed Ali Kediha", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100946", sitNr: "115", name: "Ahmed Faheem Faheem Mohamed Faheem", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100948", sitNr: "116", name: "Ahmed Hamdy Ahmed Abo Nofal", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100950", sitNr: "117", name: "Ahmed Hesham Hesham Ali Ahmed", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100954", sitNr: "118", name: "Ahmed Mohamed Mohamed Salaheldean Alahmdi", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100957", sitNr: "119", name: "Ahmed Tharwat Tharwat Fathy Ahmed", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100959", sitNr: "120", name: "Ahmed Yasser Yasser Ali Auf", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100960", sitNr: "121", name: "Ahmed Zaki Rady Abo Alala", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100961", sitNr: "122", name: "Aida Ahmed Ahmed Marwan Ahmed", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100962", sitNr: "123", name: "Alaa Aalaa Aalaa Shihatuh Hamid", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100963", sitNr: "124", name: "Alaa Azam Azam Abdelghani Elgebaly", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100964", sitNr: "125", name: "Alaa Waleed Ahmed Fatoh Elanany", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100965", sitNr: "126", name: "Ali Ahmed Mohamed Elsayed Ayad", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100966", sitNr: "127", name: "Ali Ali Hassan Ahmed Agena", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100967", sitNr: "128", name: "Ali Mohamed Mohamed Omar Fathallah", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100968", sitNr: "129", name: "Alshaimaa Mahdi Mahdi Abdelkhalek Ahmed", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100970", sitNr: "130", name: "Amera Mohamed Mohamed Nabil Marzouq", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100971", sitNr: "131", name: "Amira Elsayed Hassan Ibrahim Salem", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100972", sitNr: "132", name: "Amira Mohamed Saber El-Ashmawy", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100973", sitNr: "133", name: "Amr Emad Abd Elzaher Elgonamy", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100974", sitNr: "134", name: "Amr Mohamed Mohamed Diab Hassan", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100975", sitNr: "135", name: "Amr Mohamed El Sayd Mohamed", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100976", sitNr: "136", name: "Amr Salah Abdelhamed Mahmoud Khedr", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100977", sitNr: "137", name: "Areej Ahmed Mustafa Al-Sayed", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100978", sitNr: "138", name: "Ashraqat Husayn Husayn Al-Anwar", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100979", sitNr: "139", name: "Asmaa Abdel Mohamed Attia Ibrahim", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100980", sitNr: "140", name: "Atef Esam Saad Mahmoud Elgamal", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100981", sitNr: "141", name: "Aya Attia Abdelhamed Attia Attia", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100982", sitNr: "142", name: "Aya El Shahat Mohamed Shanb", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100983", sitNr: "143", name: "Aya Hmada Elshamly Yousef Kandil", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100984", sitNr: "144", name: "Aya Jamal Latif Ibrahim Daqmaq", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100985", sitNr: "145", name: "Ayman Shaban Sayed Mohamed Yassin", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100986", sitNr: "146", name: "Basant Al-Saeed Muhammad Rizk Bakri", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100988", sitNr: "147", name: "Basma Mohamed Mohamed Ibrahim Abd Khaleq Abu Zwain", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100989", sitNr: "148", name: "Basmala Sabry Mohamed Ali Mosa", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100990", sitNr: "149", name: "Dalia Yasser Yasser Ibrahim Ibrahim", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100991", sitNr: "150", name: "Doaa Sheref Soleman Salem Azam", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100992", sitNr: "151", name: "Ebrahim Esmil Mohamed Mohamed Komeh", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100993", sitNr: "152", name: "Ehab Mohamed Ehab Mohamed Elbastawesy", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100994", sitNr: "153", name: "Elsayed Abdelaziz Mohamed Abdelsatar Soliman", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100995", sitNr: "154", name: "Elsayed Abdul Ibrahim Hassanein Ashour", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100996", sitNr: "155", name: "Eman Abo Alhaytham Emam Abo Dahwa", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100997", sitNr: "156", name: "Eman Elsayed Abd-Alaal Arfa", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223100998", sitNr: "157", name: "Eman Hany Hany Awad Abdullah", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101000", sitNr: "158", name: "Fares Motamed Motamed Hadad Yousef", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101001", sitNr: "159", name: "Farha Rajab Rajab Mansour Abbas", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101005", sitNr: "160", name: "Habeba Abdelrahman Nada Ahmed Kasem", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101006", sitNr: "161", name: "Habiba Mahmoud Mohamed El Tantawy", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101007", sitNr: "162", name: "Hager Mahmoud Lotfi Mahmoud Ibrahim", hall: "L2", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+
+        // L3 (File 52)
+        { id: "223101010", sitNr: "163", name: "Hamed Ahmed Mahmoud Elmorshdy Ali", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101012", sitNr: "164", name: "Hanan Salah Mahmoud Ahmed Musa", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101013", sitNr: "165", name: "Hanan Wael Mohammed Hamad Zayed", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101014", sitNr: "166", name: "Haneen Mohamed Mohamed El Refai", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101015", sitNr: "167", name: "Hazem Hassan Hassan Ahmed Hassan", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101016", sitNr: "168", name: "Hazem Mohamed Eid Mahmoud Fayoud", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101017", sitNr: "169", name: "Hazm Mohamed Fayz Mohamed Nsrallh", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101018", sitNr: "170", name: "Heba Abdelhalim Hassan Elshih Yousef", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101019", sitNr: "171", name: "Hend Ali Sedek Ali Elngole", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101020", sitNr: "172", name: "Huda Hamed Ali Hamed Elrefaay", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101021", sitNr: "173", name: "Hussein Mohamed Mohamed Hussein Dekiesh", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101022", sitNr: "174", name: "Ibrahim Ahmed Ahmed Mohamed Goda", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101023", sitNr: "175", name: "Ibrahim Ayman Ibrahim Abdel Fattah", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101024", sitNr: "176", name: "Ibrahim El-Sayed Metwally El-Borai", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101026", sitNr: "177", name: "Ibrahim Saper Saper Ibrahim Ghaleb", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101027", sitNr: "178", name: "Ibrahim Shalaby Sayed Hamad Mohamed", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101030", sitNr: "179", name: "Israa Adel Al -Sayed Nassef", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101031", sitNr: "180", name: "Kamal Hany Hany Kamal Elmeshad", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101033", sitNr: "181", name: "Khaled Ezzat Hassan El Sawy", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101034", sitNr: "182", name: "Khloud Helmey Mohamed Abdelhamid Ashour", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101036", sitNr: "183", name: "Mahamad Mahmoud Abdelhamid Abdelshafi Aldaihi", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101039", sitNr: "184", name: "Mahmoud Mohamed Smir Mohamed Oweda", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101040", sitNr: "185", name: "Malak Alaa Ahmed El Gamel", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101041", sitNr: "186", name: "Manar Khaled Mohamed Mohamed Atteya", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101042", sitNr: "187", name: "Mariam Eid Eid Mahmoud Ghozlan", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101043", sitNr: "188", name: "Mariam Hany Hany Wajih Mohammad", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101044", sitNr: "189", name: "Mariam Reda Reda Abdalaty Aboalmatey", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101045", sitNr: "190", name: "Mariem Mohamed Mohamed Abdalrahman Ahmed", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101046", sitNr: "191", name: "Mariem Sayed Sayed Shehatta Mahmoud", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101050", sitNr: "192", name: "Mena Allah Hassan Ali Kheer", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101051", sitNr: "193", name: "Menaaalla Ibrahim Muhammad Muhammad Bayoumi", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101052", sitNr: "194", name: "Mina Sharckawy Sharckawy Khalaf Aziz", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101053", sitNr: "195", name: "Moaz Mohamed Feutoh Elsayed Ahmed", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101055", sitNr: "196", name: "Mohamad Khaled Khaled Mohamad Ali", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101056", sitNr: "197", name: "Mohamed Abd El Wahed Mohamed Mohamed Nosier", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101057", sitNr: "198", name: "Muhammad Abdel Sadiq Abdel Majid", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101058", sitNr: "199", name: "Mohamed Abdelaziz Sayed Ahmed Elatomy", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101059", sitNr: "200", name: "Mohamed Abdullah Mohamed Al Bashbishi", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101061", sitNr: "201", name: "Mohamed Ahmed Shehata Ahmed Nafeh", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101063", sitNr: "202", name: "Mohamed Amir Amir Abdelaty Awad", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101065", sitNr: "203", name: "Mohamed Atef Atef Mohamed Elghanam", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101066", sitNr: "204", name: "Mohamed Atef Elwady Mahmoud Mohamed", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101067", sitNr: "205", name: "Mohamed Ayman Ayman Sobhi Mohammed", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101068", sitNr: "206", name: "Mohamed Elsayed Elsayed Ramadan Sheref", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101070", sitNr: "207", name: "Mohamed Essam Ahmed Mohamed Sakr", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101072", sitNr: "208", name: "Mohamed Hassan Abd Elkaleak Eid", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101075", sitNr: "209", name: "Mohamed Mahrous Morgan Mohamed Morgan", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101076", sitNr: "210", name: "Mohamed Nasr Saleh Abo Kashwa", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101078", sitNr: "211", name: "Mohamed Rabea Rabea Kamal Kamel", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101079", sitNr: "212", name: "Mohamed Ragab Tahsein Abdelgawad Hozyifa", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101080", sitNr: "213", name: "Mohamed Saeed Mohamed Attia Issa", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101082", sitNr: "214", name: "Mohamed Sayed Mohamed Mahmoud Abdallah", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101084", sitNr: "215", name: "Mohammed Hesham Abd Alhadi Elsayed", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101085", sitNr: "216", name: "Mona Hafez Elsayd Hafez Fouda", hall: "L3", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+
+        // L4 (File 53)
+        { id: "223101086", sitNr: "217", name: "Mostafa Ahmed Ibrahim Abd Aljalil", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101087", sitNr: "218", name: "Mostafa Atef Atef Anter Abokhadra", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101089", sitNr: "219", name: "Mostafa Shaaban Ramadan Ibrahim Ahmed", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101091", sitNr: "220", name: "Mohammad Tamer Khalil Hussein Desouky", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101092", sitNr: "221", name: "Mustafa Abdelqader Mohamed Abdelmawla Salameh", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101095", sitNr: "222", name: "Nada Ashraf Elwahab Mohamed Elafifi", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101096", sitNr: "223", name: "Nadia Ali Ali Abdelghany Shokr", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101097", sitNr: "224", name: "Naeema Hamdy Hamdy Hamed Hanoun", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101099", sitNr: "225", name: "Nour Mohammed Mohammed Mohammed Mansour", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101100", sitNr: "226", name: "Nour Wael Mohamed Abd Elghany", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101102", sitNr: "227", name: "Nouran Ahmed Mohamed Abdullah Allam", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101103", sitNr: "228", name: "Nourhan Youssef Youssef Abdellah Abdelaty", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101104", sitNr: "229", name: "Omar Ebrahem Ebrahem Samer Amer", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101105", sitNr: "230", name: "Omar Sobhy Abdelrazek Ebrahim Taha", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101106", sitNr: "231", name: "Osama Karim Eldin Mosaad Elghandoor", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101107", sitNr: "232", name: "Rahma Ahmed Khalaf Allah Shehata Morsy", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101108", sitNr: "233", name: "Rahma Gharib Muhammad Ahmed Hussein", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101109", sitNr: "234", name: "Rahma Saeed Saeed Abed Rabbo", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101110", sitNr: "235", name: "Rana Ahmed Sami Kotb Elsayed", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101111", sitNr: "236", name: "Rana Reda Reda Hasan Alkholy", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101112", sitNr: "237", name: "Rania Ahmed Ahmed Mohamed Shukr", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101114", sitNr: "238", name: "Reem Hatem Hatem Elraie Elbltagy", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101115", sitNr: "239", name: "Reem Ibrahim Al-Desouki Hawass", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101116", sitNr: "240", name: "Reham Hany Hany Alsaid Shokr", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101117", sitNr: "241", name: "Reham Khamis Eid Mohamed Khedr", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101118", sitNr: "242", name: "Rovan Ahmed Abu Zaid Ali", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101119", sitNr: "243", name: "Rowan Ibrahim Khairy Atia Shaaban", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101120", sitNr: "244", name: "Rushdi Mahmoud Mahmoud Rushdi Saqr", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101121", sitNr: "245", name: "Saad Juma Juma Saad Hafez", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101122", sitNr: "246", name: "Saeed Gewayed Gewayed Mohamed Elnehrawey", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101123", sitNr: "247", name: "Said Waled Waled Hassan Shahata", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101126", sitNr: "248", name: "Salwa Mohamed Omar Ali Elsndewi", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101127", sitNr: "249", name: "Sami Abdel Samiea Talaat Al-Anani", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101128", sitNr: "250", name: "Sara Othman Lotfy Mohamed Abdellatif", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101129", sitNr: "251", name: "Sarah Hamdi Fathallah Al-Nahhas", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101130", sitNr: "252", name: "Sarah Said Said Mustafa Al-Nahrawi", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101131", sitNr: "253", name: "Shahd Adel Abedelhamed Abo Elftoh", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101132", sitNr: "254", name: "Shahd Ahmed Ahmed Beder Mahmoud", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101133", sitNr: "255", name: "Shahd Ahmed Ahmed Elsayed Amin", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101134", sitNr: "256", name: "Shahd Alaa Sobhy Abdel Qader Sorour", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101136", sitNr: "257", name: "Shahd Mohamed Hussien Mohamed Ali", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101137", sitNr: "258", name: "Shahd Mohamed Metwally Ahmed Alwakil", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101140", sitNr: "259", name: "Shahenda Ramzy Ramzy Roshdy Okasha", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101141", sitNr: "260", name: "Shaima Nematallah Nasr Rajab Shehata", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101142", sitNr: "261", name: "Shehabeldin Ashraf Mohamed Mohamed Ibrahim", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101143", sitNr: "262", name: "Sherif Abdelrazek Abdelrazek Mohamed Abdelrazek", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101144", sitNr: "263", name: "Sherif Shabaan Shabaan Mohamed Ali", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101146", sitNr: "264", name: "Shorouk Mohamed Nabil Ramadan Salim", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101147", sitNr: "265", name: "Shorouk Mohamed Mohamed Said Mortada", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101148", sitNr: "266", name: "Sief Tarek Tarek Mmdouh Arfa", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101149", sitNr: "267", name: "Soad Hassan Elsaid Ahmed Sharaa", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101150", sitNr: "268", name: "Sohila Waheed Waheed Gaber Salem", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101152", sitNr: "269", name: "Tassnim Abdalnasser Albadry Hussein Osman", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101153", sitNr: "270", name: "Tawfik Fathy Fathy Tawfik Mohamed", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101154", sitNr: "271", name: "Yasmine Yousef Yousef Maghawry Ahmed", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101155", sitNr: "272", name: "Younis Shehta Abdelaziz Ibrahim Shehtua", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101157", sitNr: "273", name: "Yousef Basam Nemr Abd Elbasit", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101158", sitNr: "274", name: "Yousry Walid Walid Mohamed Youssef", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101160", sitNr: "275", name: "Youssef Hamed Abdelrazek Mohamed Khalifa", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101161", sitNr: "276", name: "Youssef Labeb Labeb Mohamed Ebrahim", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101164", sitNr: "277", name: "Youssef Yasser Yasser Nasr Ebad", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101165", sitNr: "278", name: "Zahwa Salem Salem Eid Husays", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101166", sitNr: "279", name: "Zyad Ayman Saad Abdelhalim Abdelhamid", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101167", sitNr: "280", name: "Zaynab Esmat Esmat Abdelhay Mohammed", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101168", sitNr: "281", name: "Zeyad Shehata Shehata Abdalla Yuossf", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101170", sitNr: "282", name: "Ziad Sameh Aldesouki Abu Abdullah", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101171", sitNr: "283", name: "Ziyad Zakaria Muttalib Al-Makawi", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101172", sitNr: "284", name: "Ahmed Saad Muhammad Mustafa Dabour", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101173", sitNr: "285", name: "Abdel Fattah Fattah Abdel Aziz", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101174", sitNr: "286", name: "Amal Abdel Abdel Aziz Hassan", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101177", sitNr: "287", name: "Mario Malak Malak Nabil Nashed", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101178", sitNr: "288", name: "Shahra Khaled Khaled Mohammed Ibrahim", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101180", sitNr: "289", name: "Rehab Ashraf Elsaied Ibrahim Suleiman", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101182", sitNr: "290", name: "Ahmed Saad Muhammad Al-Shahat", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101183", sitNr: "291", name: "Mohamed Ehab Ehab Syed Mohamed", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101184", sitNr: "292", name: "Aya Reda Zaki Abdel Majeed", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101185", sitNr: "293", name: "Ammar Abdel Idris Mustafa Hamida", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101187", sitNr: "294", name: "Fatma Ibrahim Sayyid Abo Saleh", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101190", sitNr: "295", name: "Janna Muhammad Ahmed Shaybah Hegazy", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101191", sitNr: "296", name: "Amira Salem Sabah Mohammed Saleem", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101192", sitNr: "297", name: "Mennatallah Muhammad Bikhatirih", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101193", sitNr: "298", name: "Samar Kamal Din Khudari Ali", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101195", sitNr: "299", name: "Ahmed Mohamed Mohamed Ahmady Ali", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101196", sitNr: "300", name: "Heba Talal Ghaffar Maligy Yahya", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101422", sitNr: "301", name: "Yasser Assem Assem Abdullah Eid", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101425", sitNr: "302", name: "Khadija Ahmed Saree Jabali Sobeih", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101426", sitNr: "303", name: "Mohamed Gamal Mansour Mahmoud Mohamed", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101433", sitNr: "304", name: "Shahd Ibrahim Saad Ali Elshater", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101434", sitNr: "305", name: "Khaled Waled Waled Ali Hamood", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101435", sitNr: "306", name: "Mai Abdlnabe Abdlnabe Mohamed Mglash", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" },
+        { id: "223101440", sitNr: "307", name: "Esraa Reda Reda Abdalazeem Abdalslam", hall: "L4", start: "12:00 PM", end: "01:00 PM", date: "2025-12-31", course: "PCA331" }
+    ];
+
+    // Initialize Stats
+    const totalStudents = studentsData.length;
+    document.getElementById('total-students').textContent = totalStudents;
+
+    // Countdown Logic
+    const examDate = new Date('2025-12-31T12:00:00').getTime();
+    
+    function updateCountdown() {
+        const now = new Date().getTime();
+        const distance = examDate - now;
+
+        const countdownEl = document.getElementById('countdown-text');
+
+        if (distance < 0) {
+            countdownEl.textContent = "انتهى";
+            countdownEl.style.color = "#999";
+        } else {
+            const days = Math.ceil(distance / (1000 * 60 * 60 * 24));
+            
+            if (days === 0) {
+                // Check if it's actually exam day (today)
+                const today = new Date();
+                const examDay = new Date('2025-12-31');
+                if (today.toDateString() === examDay.toDateString()) {
+                    countdownEl.textContent = "اليوم";
+                    countdownEl.style.color = "#d32f2f";
+                } else {
+                     countdownEl.textContent = "انتهى";
+                     countdownEl.style.color = "#999";
+                }
+            } else if (days === 1) {
+                countdownEl.textContent = "متبقي على الامتحان 1 يوم";
+                countdownEl.style.color = "#d32f2f";
+            } else {
+                countdownEl.textContent = `متبقي على الامتحان ${days} يوم`;
+                countdownEl.style.color = days > 3 ? "#2e7d32" : "#d32f2f";
+            }
+        }
+    }
+    
+    updateCountdown();
+    setInterval(updateCountdown, 60000);
+
+    // Search Logic
+    const searchInput = document.getElementById('search-input');
+    const resultsContainer = document.getElementById('results-container');
+
+    searchInput.addEventListener('input', function() {
+        const query = this.value.trim().toLowerCase();
+        resultsContainer.innerHTML = '';
+
+        if (query.length === 0) return;
+
+        // Filter: Full ID match OR (Partial Name match AND length > 2 chars)
+        // The prompt says: "Search by ID (full) or Name (three or more)". 
+        // Usually implies the search term length requirement or name word count. 
+        // Given "ID & NAME" placeholder, I assume:
+        // If it's all numbers, look for exact ID.
+        // If mixed/letters, look in Name.
+
+        const filtered = studentsData.filter(student => {
+            const isNumeric = /^\d+$/.test(query);
+            if (isNumeric) {
+                // Exact ID match
+                return student.id === query;
+            } else {
+                // Name match
+                // The prompt says "Name (three or more)", implying the query should be meaningful (e.g. > 2 chars)
+                // OR it means the name in the DB has 3+ words (which is true).
+                // I will implement query length > 2 for safety to avoid huge lists on 1 letter.
+                if (query.length < 3) return false;
+                return student.name.toLowerCase().includes(query);
+            }
+        });
+
+        filtered.forEach(student => {
+            const card = document.createElement('div');
+            card.className = 'student-card fade-in-up';
+            
+            // Calculate duration (Hardcoded based on header 12:00-01:00 = 60m, but let's parse generally)
+            // Since all files say 12:00 PM to 01:00 PM, it is 60 min.
+            const duration = "60 دقيقة";
+
+            card.innerHTML = `
+                <div class="card-grid">
+                    <div class="info-box full-width">
+                        <span class="info-label">الاسم</span>
+                        <span class="info-value">${student.name}</span>
+                    </div>
+                    <div class="info-box">
+                        <span class="info-label">رقم الجلوس</span>
+                        <span class="info-value">${student.sitNr}</span>
+                    </div>
+                    <div class="info-box">
+                        <span class="info-label">كود الطالب (ID)</span>
+                        <span class="info-value">${student.id}</span>
+                    </div>
+                    <div class="info-box">
+                        <span class="info-label">القاعة</span>
+                        <span class="info-value">${student.hall}</span>
+                    </div>
+                    <div class="info-box">
+                        <span class="info-label">البداية</span>
+                        <span class="info-value">${student.start}</span>
+                    </div>
+                    <div class="info-box">
+                        <span class="info-label">النهاية</span>
+                        <span class="info-value">${student.end}</span>
+                    </div>
+                    <div class="info-box full-width">
+                        <span class="info-label">المدة</span>
+                        <span class="info-value">${duration}</span>
+                    </div>
+                </div>
+            `;
+            resultsContainer.appendChild(card);
+        });
+
+        if (filtered.length === 0 && query.length >= 3) {
+            resultsContainer.innerHTML = '<div style="text-align:center; width:100%; font-weight:600; color:#555;">لا توجد نتائج مطابقة</div>';
+        }
+    });
+</script>
+
+</body>
+</html>

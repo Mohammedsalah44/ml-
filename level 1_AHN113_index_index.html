@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام البحث عن الامتحانات - AHN113</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* تنسيقات أساسية */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            /* الخلفية: تدرج ذهبي × أبيض مائل 45 درجة متحرك */
+            background: linear-gradient(45deg, #ffffff, #FFD700, #FFF8DC, #FFD700, #ffffff);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            overflow-x: hidden;
+            padding-bottom: 60px; /* مسافة للفوتر الثابت */
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            text-align: center;
+            z-index: 1;
+        }
+
+        header {
+            margin-bottom: 20px;
+        }
+
+        .author-name {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #000;
+            margin-bottom: 10px;
+        }
+
+        .course-info {
+            background-color: rgba(255, 255, 255, 0.8);
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #000;
+            display: inline-block;
+            margin-bottom: 30px;
+        }
+
+        .search-container {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        #searchInput {
+            width: 100%;
+            padding: 18px 25px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            font-weight: 700;
+            color: #333;
+            transition: all 0.3s ease;
+            outline: none;
+            background: #fff;
+        }
+
+        #searchInput:focus {
+            transform: scale(1.02);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        #totalStudents {
+            font-size: 1.1rem;
+            color: #333;
+            font-weight: 700;
+            margin-top: 10px;
+            margin-bottom: 20px;
+            transition: opacity 0.3s;
+        }
+
+        #daysRemaining {
+            font-size: 1.4rem;
+            font-weight: 900;
+            margin-bottom: 30px;
+            min-height: 40px;
+            display: none;
+        }
+
+        .days-green { color: #2ecc71; }
+        .days-red { color: #e74c3c; }
+        .days-gray { color: #7f8c8d; }
+
+        #resultsContainer {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .student-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            align-items: center;
+            animation: fadeInUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .data-box {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 80px;
+            word-break: break-word;
+        }
+
+        .data-label {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .data-value {
+            font-size: 1.1rem;
+            color: #000;
+            font-weight: 900;
+            text-align: center;
+        }
+
+        .legend-info {
+            margin-top: 40px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #444;
+            display: none;
+        }
+
+        .legend-item {
+            margin: 5px 0;
+        }
+
+        footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #000;
+            box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+        }
+
+        @media (max-width: 600px) {
+            .student-card {
+                grid-template-columns: 1fr 1fr;
+            }
+            .data-box {
+                min-height: 70px;
+                padding: 10px;
+            }
+            .data-value {
+                font-size: 0.95rem;
+            }
+            .course-info {
+                font-size: 1rem;
+            }
+            .author-name {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div class="author-name">By Mohamed Salah</div>
+            <div class="course-info">
+                Health Assessment (theory) - AHN113<br>
+                <span id="examDateDisplay"></span>
+            </div>
+        </header>
+
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="ابحث بالكود (ID) أو الاسم الكامل" autocomplete="off">
+        </div>
+
+        <div id="totalStudents">إجمالي عدد الطلاب: 527 طالب</div>
+        <div id="daysRemaining"></div>
+
+        <div id="resultsContainer"></div>
+        <div class="legend-info" id="legendInfo">
+            <h3>توضيح أسماء القاعات القديمة:</h3>
+            <div class="legend-item">A → L3</div>
+            <div class="legend-item">B → L4</div>
+            <div class="legend-item">C → L2</div>
+            <div class="legend-item">D → L1A</div>
+            <div class="legend-item">E → L1B</div>
+        </div>
+    </div>
+
+    <footer>
+        Final Nursing Exams – Level 1
+    </footer>
+
+    <script>
+        const studentsData = [
+            // الفترة الأولى (09:30 AM - 10:30 AM) - 308 طالب
+            // L1a
+            {id: "223100437", sit: "1", name: "Khaled Attia Muhammad Attia Ibrahim", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "223100922", sit: "2", name: "Amr Moussa Mahmoud Abdallah Bayoumi", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "223100956", sit: "3", name: "Ahmed Sherif Mohamed Eltaher Salem", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "223100958", sit: "4", name: "Ahmed Waseem Salem Ali Amara", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "223101009", sit: "5", name: "Hamdy Abd Elwahed Elwahed Mohamed Elateky", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "223101062", sit: "6", name: "Mohamed Alshat Alshat Sobhi Kalil", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "223101151", sit: "7", name: "Taha Mamdouh Taha Soliman Elbatahgy", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "223101176", sit: "8", name: "Amani Walid Hassan Abdel Hay", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "223101179", sit: "9", name: "Ali Muhammad Abdel Tawab Badawi", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "224101052", sit: "10", name: "Beshoy Reda Isaac Wadih", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "224101074", sit: "11", name: "Youssef Mahmoud Abdelrahim Mahmoud Ouda", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "224101086", sit: "12", name: "Ibrahim Osama Ibrahim Khairallah", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "224101092", sit: "13", name: "Mohamed Reda Osman Hamouda Osman", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "224101146", sit: "14", name: "Mohamed Samy Lotfy Hassan Behery", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "224101161", sit: "15", name: "Dalia Awad Mosbah Hussien", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "224101190", sit: "16", name: "Esalam Husam Aldiyn Abdalmuneim Muhamad Muhamad Eid", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "224101195", sit: "17", name: "Mohamed Ahmed Mohamed Elsayed Ibrahem", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "224101200", sit: "18", name: "Malak Hamdy Mohamed Mohamed Hassan Ellabany", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "224101208", sit: "19", name: "Sameh Hamed Rabia Abdeldaiem Elakary", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "224101226", sit: "20", name: "Mahmoud Ahmed Mohamed Elramady", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "224101228", sit: "21", name: "Islam Waleed Sami Abdul Khaliq", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "224101249", sit: "22", name: "Omar Ihab Farag Abdelwanis", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "224101257", sit: "23", name: "Basem Reda Abdullah Tolba", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "224101262", sit: "24", name: "Mohamed Gawdat Ali Telb Elgebaly", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "224101285", sit: "25", name: "Abdul Rahman Jumah Ibrahim Atiya Hamada", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "224101296", sit: "26", name: "Mahmoud Momtaz Mohamed Ahmed Ebrihem", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "224101300", sit: "27", name: "Ahmed Mohamed Elhosiny", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "224101301", sit: "28", name: "Mohamed Ali Mohamed Radwan", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "224101308", sit: "29", name: "Mohamed Mahmoud Mohamed Mohamed Youssef Zaiter", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "224101318", sit: "30", name: "Mahmoud Sobhy Abdelkhalek Abdallah", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "224101344", sit: "31", name: "Haneen Mostafa Said Zidan", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "224101352", sit: "32", name: "Abdullah Said Fekry Dimas", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "224101368", sit: "33", name: "Hisham Amir Attia Negm Ibrahim", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "224101378", sit: "34", name: "Abdalallh Yaser Ahmed Mohamed Ibrahim Alsaka", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "224101396", sit: "35", name: "Ahmed Samy Ibrahim Zakria", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "224101416", sit: "36", name: "Maryam Ashraf Mohammed Ghanem Salem", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "224101422", sit: "37", name: "Islam Abdullah Farouk Abdullah Al-Bashbishi", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "224101459", sit: "38", name: "Shady Mohamed Mahrous Sarhan", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "224101460", sit: "39", name: "Mahmoud Hussein Salah Hussein", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "224101463", sit: "40", name: "Saga Mahmoud Abd Elfttah Abd Elaziz", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "224101465", sit: "41", name: "Mohamed Samir Abd Elhakym Labib Abd Elnaby", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "224101468", sit: "42", name: "Mostafa Reda Salah", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "224101470", sit: "43", name: "Basma Ali Mostafa Elbatat", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "224101475", sit: "44", name: "Shorouk Ismail Mohamed Gazer", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "224101487", sit: "45", name: "Mohamed Tamer Mohamed Shehata Ameen", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101201", sit: "46", name: "Ibrahim Mahmoud Basyouny Mahmoud", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101202", sit: "47", name: "Ahmed Ibrahim Ali Ibrahim", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101203", sit: "48", name: "Ahmed Ebrahim Rabea Alsayed Sabah", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101204", sit: "49", name: "Ahmed Anwar Mohammed Abd Elhalim", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101205", sit: "50", name: "Ahmed Hafiz Saber Elsayed", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101206", sit: "51", name: "Ahmed Saad Taha Silman", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101207", sit: "52", name: "Ahmed Said Abdulaziz Mansour", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101208", sit: "53", name: "Ahmed Sobhy Elmonsif Hamed Yousief", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101209", sit: "54", name: "Ahmed Abed Abdwlhafeez Eissa", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101210", sit: "55", name: "Ahmed Adel Ahmed Ebrahim", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101212", sit: "56", name: "Ahmed Abdelhamid Ahmed Abdelhamid Mohamed El-Sayed", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101213", sit: "57", name: "Ahmed Abdelrahman Emam", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101214", sit: "58", name: "Ahmed Abdelaziem Ahmed", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101215", sit: "59", name: "Ahmed Ali Rizk Ali", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101216", sit: "60", name: "Ahmed Eid Salah", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101217", sit: "61", name: "Ahmed Magdy Ahmed Abaas", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101218", sit: "62", name: "Ahmed Mohamed Aboelhassan", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101219", sit: "63", name: "Ahmed Mohamed Ahmed Mohamed El-Saheity", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101221", sit: "64", name: "Ahmed Mohamed Elhamoly Sultan", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101222", sit: "65", name: "Ahmed Mohammed Shaban Salama", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101223", sit: "66", name: "Ahmed Mohamed Abdelkhaleq Mohamed", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101224", sit: "67", name: "Ahmed Mohammed Mohammed", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101225", sit: "68", name: "Ahmed Mohamed Mohamed Abdel Rahman", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101226", sit: "69", name: "Ahmed Mahmoud Saeed", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101227", sit: "70", name: "Ahmed Mossad Mohamed Saad", hall: "L1a", start: "09:30 AM", end: "10:30 AM"},
+
+            // L1b (09:30)
+            {id: "225101228", sit: "71", name: "Ahmed Mostafa Ali Mostafa", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101229", sit: "72", name: "Ahmed Hany Salmy Dakhlallah Selim", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101230", sit: "73", name: "Arwa Kamal Ali Abdelfadil", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101231", sit: "74", name: "Osama Ahmed Salama Sayed Ahmed Ganana", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101232", sit: "75", name: "Osama Mohamed Elsayed Saad Hsanin", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101233", sit: "76", name: "Esraa Ahmed Mostafa Mohamed", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101234", sit: "77", name: "Esraa Ramadan Mohamed Fathallah El-Sorady", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101235", sit: "78", name: "Esraa Saeed Bassiouny Abdelrazek Soliman", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101236", sit: "79", name: "Esraa Saied Othman Ahmed", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101237", sit: "80", name: "Esra Mohamed Saad", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101238", sit: "81", name: "Asmaa Hamdy Mohamed Ebrahim Elashmawy", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101239", sit: "82", name: "Asmer Reda Faisal Younes Rageh", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101240", sit: "83", name: "Afnan Eid Mahmoud Nemr", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101241", sit: "84", name: "Alaa Mohamed Nady Zaky", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101242", sit: "85", name: "Alaa Mohamed Mohamed Salim", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101243", sit: "86", name: "Amal Ahmed Ali Abo Khalifa", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101244", sit: "87", name: "Amaal Saied Mohammed", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101245", sit: "88", name: "Amal Mahmoud Mohamed Abdelmegid Khalil Mohamed", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101246", sit: "89", name: "Omnia Mohamed Ahmed Eldesoky", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101247", sit: "90", name: "Amir Elsayed Mahrous Abdo Gado", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101248", sit: "91", name: "Amira Mohamed Mohamed Abdul Azim", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101249", sit: "92", name: "Amina Mohamed Taha Elnaggar", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101250", sit: "93", name: "Engi Elsaid Ahmed Mohamed", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101251", sit: "94", name: "Anass Abdmoenem Mohamed Abdo", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101252", sit: "95", name: "Anas Essam Hassan", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101253", sit: "96", name: "Anaam Mokhtar Ahmed Mokhtar Alaam", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101254", sit: "97", name: "Eyad Magdy Elsaid Mohamed", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101255", sit: "98", name: "Aya Ahmed Mostafa Mohmoud", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101256", sit: "99", name: "Eman Osama Hassan", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101257", sit: "100", name: "Eman Elsaid Shaban Khalil", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101258", sit: "101", name: "Eman Elsayed Mohamed Elsayed", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101259", sit: "102", name: "Eman Adel Ahmed Alsayed", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101260", sit: "103", name: "Eman Abd Elnasser Abdelhamid Soliman", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101261", sit: "104", name: "Eman Emad Rabea Ahmed Elkholeay", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101262", sit: "105", name: "Eman Momen Ebrahim", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101263", sit: "106", name: "Eman Niazy Nman Abd Elbaset", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101264", sit: "107", name: "Eman Hisham Elsayed Hassan", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101265", sit: "108", name: "Enal Samir Ahmed Ali Noureldin", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101266", sit: "109", name: "Aya Samy Mostafa", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101267", sit: "110", name: "Aya Farhat Mohamed Abd Elmawla", hall: "L1b", start: "09:30 AM", end: "10:30 AM"},
+
+            // L2 (09:30)
+            {id: "225101268", sit: "111", name: "Ahlam Abdelhaseb Mohamed Ali", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101269", sit: "112", name: "Ahmed Ibrahim Abdelnabi Ibrahim", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101270", sit: "113", name: "Ahmed Elsayed Rezk Abozead", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101271", sit: "114", name: "Ahmed Mohamed Salah Salem", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101272", sit: "115", name: "Adham Said Fawzy Abdella", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101273", sit: "116", name: "Alaa Mohamed Elslawi", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101274", sit: "117", name: "Alaa Mohamed Amin Ebrahim", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101275", sit: "118", name: "Alaa Mohamed Khalel Ali", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101276", sit: "119", name: "Amira Abdelaziz Aboubakr", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101277", sit: "120", name: "Ayat Abd Elrazk Ahmed Mohamed Sallam", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101278", sit: "121", name: "Aya Elsayed Ahmed Aboraya", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101279", sit: "122", name: "Batool Mohammed Tawfeek Sanad", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101280", sit: "123", name: "Basmala Khalid Ibrahim Attia", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101281", sit: "124", name: "Basmala Ahmed Abdelmwly Elhndawy", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101282", sit: "125", name: "Basmala Khaled Mahmoud", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101283", sit: "126", name: "Bassmala Sherief Abdelhady Hassan", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101284", sit: "127", name: "Basmala Awad Abd Elwahed Elsawy", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101285", sit: "128", name: "Basmala Fouda Mohamed Abdelrazek Mohamed", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101286", sit: "129", name: "Basmala Mohamed Abdelsamie", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101287", sit: "130", name: "Basmala Mohamed Mohamed Khalil", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101288", sit: "131", name: "Bassant Ahmed Mohamed Ezzelregal", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101289", sit: "132", name: "Bassant Reda Mohamed Elsaid Hasan", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101290", sit: "133", name: "Basant Mohamed Mohamed Nada", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101291", sit: "134", name: "Belal Bayomi Bayomi Zakria", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101292", sit: "135", name: "Belal Hamouda Farag", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101293", sit: "136", name: "Belal Mohamed Ibrahim", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101295", sit: "137", name: "Tabark Salah Mostafa Ahmady", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101296", sit: "138", name: "Tasneem Ahmed Ebrahem", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101298", sit: "139", name: "Gamal Mostafa Gamalelden Shamselden", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101299", sit: "140", name: "Jana Ibrahim Abdelaal Meselhy", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101300", sit: "141", name: "Jana Tarek Ahmed Mohamed Abo Mousa", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101301", sit: "142", name: "George Hanna Gabriel Eskandar", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101302", sit: "143", name: "Habiba Mohamed Mahmoud Mohamed", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101303", sit: "144", name: "Habiba Ahmed Amin Waly", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101304", sit: "145", name: "Habeba Osama Elsayed Mohamed", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101305", sit: "146", name: "Habiba Mohamed Saeed Mohamed", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101306", sit: "147", name: "Habiba Mohamed Abdelkareem Mohamed", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101307", sit: "148", name: "Habiba Mohamed Nagep", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101308", sit: "149", name: "Habiba Wagdey Fathey Mohamed", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101309", sit: "150", name: "Hossam Ahmed Abutalob Issa", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101310", sit: "151", name: "Hosam Eldin Kenawy Qotp", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101311", sit: "152", name: "Hossam Ali Abdelrahman Salama", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101312", sit: "153", name: "Haffsa Emad Aldeen Abd Alhay Ghanem", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101313", sit: "154", name: "Hamdino Said Ibrahim Mohamed", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101314", sit: "155", name: "Haneen Ahmed Elsaed", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101315", sit: "156", name: "Kholoud Khaled Riad Saad Rezk", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101316", sit: "157", name: "Khlood Maged Mohamed Elbaba", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101317", sit: "158", name: "Khloud Hany Mohamed Elsayed Mashal", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101318", sit: "159", name: "Khairy Mostafa Khairy Gouda", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101319", sit: "160", name: "Donia Mostafa Atef Mohamed", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101320", sit: "161", name: "Donia Hany Ebrahim Elfalala", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101321", sit: "162", name: "Rehab Mohamed Mohamed Abd Elwarith", hall: "L2", start: "09:30 AM", end: "10:30 AM"},
+
+            // L3 (09:30)
+            {id: "225101322", sit: "163", name: "Rahma Elsaid Ahmed Mohammed", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101323", sit: "164", name: "Rahma Ahmed Mohamed Ahmed Sayed", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101324", sit: "165", name: "Rahma Ehab Mohamed", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101325", sit: "166", name: "Rahma Gamal Zaki Ahmed", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101326", sit: "167", name: "Rahma Saeid Mohamed Khedr", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101327", sit: "168", name: "Rahma Shawki Rizk Mohamed Fares", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101328", sit: "169", name: "Rahma Lamy Ebrahim Hafez", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101329", sit: "170", name: "Rahma Mohamed Omar Nasr", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101330", sit: "171", name: "Rahma Mohamed Nasr Mohamed", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101331", sit: "172", name: "Rofida Eid Ahmed Kamel", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101332", sit: "173", name: "Rana Sameh Mohamed Elsayed", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101333", sit: "174", name: "Rawan Ahmed Mohamed Mohamed Shehata", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101334", sit: "175", name: "Rawan Khaled Abd Elsatar Melegy", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101335", sit: "176", name: "Rawan Tarek Eid Abdelmagid Elsayed", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101336", sit: "177", name: "Romany Adel Saeid", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101337", sit: "178", name: "Romany Samell Saleep Ayad", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101338", sit: "179", name: "Roaa Hussein Ibrahim Mohamed Abdelrahman", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101341", sit: "180", name: "Zyad Osama Gomaa Amer", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101342", sit: "181", name: "Zyad Saleh Abu Alfath Farag Tayel", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101343", sit: "182", name: "Zyad Tarek Abd Elraouf Sarhan", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101344", sit: "183", name: "Zyad Alaa Shaban", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101345", sit: "184", name: "Ziad Mohamed El Batawesy Atta", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101346", sit: "185", name: "Ziad Nour Ali Atata", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101347", sit: "186", name: "Sara Samir Ahmed Abdelkadir", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101348", sit: "187", name: "Sarah Abdelqader Mohamed Abdelqader Yousof", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101349", sit: "188", name: "Sara Mohamed Elazazy Abdo", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101352", sit: "189", name: "Saad Ebrahim Shawky Elsawy", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101353", sit: "190", name: "Salma Asim Abdelfattah Yahya", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101355", sit: "191", name: "Salma Mohamed Mabrouk Abdelwahab", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101356", sit: "192", name: "Salma Ashraf Kamel", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101357", sit: "193", name: "Salma Wesam Mohamed", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101358", sit: "194", name: "Salwa Ramdan Said Abd Elsadek", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101359", sit: "195", name: "Sama Reda Amin Mouhamed", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101360", sit: "196", name: "Sama Samir Abdelazem Tolba", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101361", sit: "197", name: "Samah Mohamed Elsaeid Elbarady", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101362", sit: "198", name: "Samer Mohamed Samer Aboshahb", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101363", sit: "199", name: "Siham Raafat Al-Morsi", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101364", sit: "200", name: "Sohaila Elsayed Yousef", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101365", sit: "201", name: "Soma Abd Elnaser Abd Elfadil Hassan Soliman", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101366", sit: "202", name: "Sohanda Hamed Abdelfatah Bahnasi", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101367", sit: "203", name: "Saif Ahmed Mostafa Lashen Ewada", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101368", sit: "204", name: "Saif Abd Elhamid Tantawy", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101369", sit: "205", name: "Shorouk Ashraf Elsayed Abdelmaksoud", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101370", sit: "206", name: "Shrouk Abd Elmajeed Hussein Muhammad", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101371", sit: "207", name: "Shorouk Yasser Abdelnaby El-Sayed Atia", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101372", sit: "208", name: "Shiref Mohamed Elsayed", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101373", sit: "209", name: "Shehab Essam Abdel Meneam Abdallah Madkor", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101374", sit: "210", name: "Shahd Osama Abdelhalim Ramadan Eid", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101375", sit: "211", name: "Shahd Abdelmoneem Heshmat", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101376", sit: "212", name: "Shahd Ali Mohamed Ahmed", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101377", sit: "213", name: "Shahd Omer Gomaa Mohamed", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101378", sit: "214", name: "Shahd Mohamed Ahmed Ali Albayomi", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101379", sit: "215", name: "Shaimaa Hegazy Rizk", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101380", sit: "216", name: "Shimaa Saeed Kotb Hassan", hall: "L3", start: "09:30 AM", end: "10:30 AM"},
+
+            // L4 (09:30)
+            {id: "225101381", sit: "217", name: "Sabreen Elsayed Farouk", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101382", sit: "218", name: "Doha Mahmoud Abdelrahman", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101383", sit: "219", name: "Doha Wafy Abdelmonem Rizk Elsalsely", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101384", sit: "220", name: "Taha Mahmoud Galal Abdelmonem Eisa", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101385", sit: "221", name: "Asem Ahmed Mamdoh Ahmed", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101386", sit: "222", name: "Assem Abdelhamid Mohamed Saad Gemaie", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101387", sit: "223", name: "Aisha Gamal Elsayed", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101388", sit: "224", name: "Abdelrhman Abdelwahed Mahfouz Shanb", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101389", sit: "225", name: "Abdelrhman Hani Elshabrawy Mohamed", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101390", sit: "226", name: "Abdelwahab Ebrahim Abdelwahab Ahmed", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101391", sit: "227", name: "Abdelgawad Mohamed Eid", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101392", sit: "228", name: "Abdelhalim Mohamed Diab Eldeep", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101393", sit: "229", name: "Abd Elhamid Karam Abd Elhamid Alsayed", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101394", sit: "230", name: "Abdelrahman Ahmed Mohamed", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101395", sit: "231", name: "Abdelrahman Gamal Mawad Ismail", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101396", sit: "232", name: "Abdelrahman Helmy Abdelaziz Elsaid", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101397", sit: "233", name: "Abdelrahman Said Wageh", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101398", sit: "234", name: "Abdulrahman Sophe Shawky Mohammed Abdulsalam", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101399", sit: "235", name: "Abdelrahman Abdelhay Saad Ahmed", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101400", sit: "236", name: "Abdelrahman Mohamed Fathy Abdelmanem", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101401", sit: "237", name: "Abdelrahman Mohamed Mohamed", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101402", sit: "238", name: "Abdelrahman Mohamed Mostafa", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101403", sit: "239", name: "Abdelrahman Mahmoud Salah", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101404", sit: "240", name: "Abd Elrahman Mahmoud Eid", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101405", sit: "241", name: "Abdelrahman Nasser Ezz Elarab", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101406", sit: "242", name: "Abdelrahman Hany Gomaa Abdelaziz Ali", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101408", sit: "243", name: "Abdelfattah Mohamed El-Saeed Mohamed Mostafa", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101409", sit: "244", name: "Abdullah Ahmed Mohammed Elfadly", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101410", sit: "245", name: "Abdallah Gomaa Abdallah Awad", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101411", sit: "246", name: "Abdullah Hossam Abdullah Elshehawy", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101412", sit: "247", name: "Abdallah Zaher Abdelraaof", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101413", sit: "248", name: "Abdallah Saied Ali Elarga", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101414", sit: "249", name: "Abdullah Mahmoud Salah", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101415", sit: "250", name: "Abeer Yassen Saleh Azab", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101416", sit: "251", name: "Atyat Shehata Abdelsalam Obaid", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101417", sit: "252", name: "Ola Mohamed Gamel Rashed Hassan", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101418", sit: "253", name: "Alaa Mohiyeldeen Mohamed Elshikh", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101419", sit: "254", name: "Alaaeldin Mohamed Hassan", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101420", sit: "255", name: "Ali Saeed Ali Abdelwahab Mohamed", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101421", sit: "256", name: "Ali Sayed Rabi Noreldin", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101422", sit: "257", name: "Ali Mohamed Abdelsalam Ali", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101423", sit: "258", name: "Ali Nabil Mohamed", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101424", sit: "259", name: "Ali Shaban Ebrahim Anwr Ghazy", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101425", sit: "260", name: "Emad Fawzy Mohamed Maamoon", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101426", sit: "261", name: "Omar Ahmed Omar Hussein", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101427", sit: "262", name: "Omar Ahmed Mostafa Abd Elbaqy", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101428", sit: "263", name: "Omar Adel Abdelrehim Mohamed Dapor", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101429", sit: "264", name: "Omar Assem Khider Mohamed", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101430", sit: "265", name: "Omar Eid Soliman Mohamed", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101431", sit: "266", name: "Omar Mohamed Ahmed Abdel Hamid", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101432", sit: "267", name: "Omar Mohame Debrahem Ebrahem", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101433", sit: "268", name: "Omar Mohamed Hussein Ali", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101434", sit: "269", name: "Amr Ibrahim Abdelmotelb Mohamed", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101435", sit: "270", name: "Amr Raaft Elsaed Elnemr", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101436", sit: "271", name: "Amr Tarek Abd Elrauf Sarhan", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101437", sit: "272", name: "Amr Mohamed Abdelmonem Ismail", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101438", sit: "273", name: "Ghada Emad Hamdy Abdelmotlib", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101439", sit: "274", name: "Fares Ebrahim Saad Zaghloui Younes Komper", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101440", sit: "275", name: "Fares Esmail Ganm", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101441", sit: "276", name: "Fares Ayman Ahmed Morsy", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101442", sit: "277", name: "Fatima Alzahraa Hemdan Mohamed Hashem", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101443", sit: "278", name: "Fatima Rabei Zaher Ghaffar Youssf", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101445", sit: "279", name: "Ftama Mohammed Fathy Abd Elnaby Morsy", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101446", sit: "280", name: "Fatma Mahmoud Mahmoud", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101447", sit: "281", name: "Fathy Radwan Fathy Khalil", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101448", sit: "282", name: "Fardous Mohamed Saber Mohamed", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101449", sit: "283", name: "Fouad Sherif Fouad Ebrahim Ali", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101450", sit: "284", name: "Karem Attia Mubarak Mohamed", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101451", sit: "285", name: "Kamal Haitham Kamal", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101452", sit: "286", name: "Mazen Samy Mahmoud Amir", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101453", sit: "287", name: "Mazen Nagy Mahmoud Mohamed Khatab", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101454", sit: "288", name: "Mohamed Ahmed Refaat Bosery Haron", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101455", sit: "289", name: "Mohamed Ahmed Saad Hamed", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101456", sit: "290", name: "Mohamed Ahmed Saeid Sanior", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101457", sit: "291", name: "Mohamed Ahmed Ali Ahmed", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101458", sit: "292", name: "Mohamed Ahmed Mohamed Abelget Sleem", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101459", sit: "293", name: "Mohamed Aser Mostafa Mostafa", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101460", sit: "294", name: "Mohamed Ashraf Galal Zalalt", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101461", sit: "295", name: "Mohamed Ashraf Saeed Sayed Diab", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101462", sit: "296", name: "Mohamed Eldousky Elemam Eldosouky", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101463", sit: "297", name: "Mohamed Elsaeed Abdelfattah", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101464", sit: "298", name: "Mohamed Elsayed Mohamed Elsayed", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101465", sit: "299", name: "Mohamed Elmghawry Ahmed Ali", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101466", sit: "300", name: "Mohammed Tamer Rezk Elmezin", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101467", sit: "301", name: "Mohamed Tamer Mohamed Saleh", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101468", sit: "302", name: "Mohamed Gamal Abd Elgawad", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101469", sit: "303", name: "Mohammed Hamdi Saad Musa Daoud", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101470", sit: "304", name: "Mohamed Ramdan Akl", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101471", sit: "305", name: "Mohamed Saad Zaglool Mohamed Mosa Khenazy", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101472", sit: "306", name: "Mohamed Salama Shaban Abdo", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101473", sit: "307", name: "Mohamed Sobhe Ibrahim", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+            {id: "225101474", sit: "308", name: "Mohamed Salah Eldin Ahmed", hall: "L4", start: "09:30 AM", end: "10:30 AM"},
+
+            // الفترة الثانية (11:00 AM - 12:00 PM) - 219 طالب
+            // L1b (11:00)
+            {id: "225101475", sit: "71", name: "Mohamed Atef Ramadan Taha", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101476", sit: "72", name: "Mohamed Atef Mostafa Metwaly", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101477", sit: "73", name: "Mohamed Essam Adly Naeem Alramkh", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101478", sit: "74", name: "Mohamed Atia Mohamed Khedr", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101479", sit: "75", name: "Mohamed Ali Atya Ebrahem Atya", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101480", sit: "76", name: "Mohamed Aliwa Mohamed Abdelal Ahmed", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101481", sit: "77", name: "Mohamed Emad Abdelgawad Abdallah", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101482", sit: "78", name: "Mohamed Amr Khalifa Ahmed", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101483", sit: "79", name: "Mohamed Farag Mohamed Ramadan", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101484", sit: "80", name: "Mohamed Fekri Abdelmonem Abdelghni", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101485", sit: "81", name: "Mohamed Fouad Mohamed Ahmed Eisa", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101486", sit: "82", name: "Mohamed Qassem Shawky Al Alwani", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101487", sit: "83", name: "Mohamed Mohamed Ashour Ahmed", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101488", sit: "84", name: "Mohamed Mahmoud Ismail Abd Elfadil", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101489", sit: "85", name: "Mohamed Mahmoud Hamdeen Mahmoyd Hassan", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101490", sit: "86", name: "Mohamed Mahmoud Fikri", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101491", sit: "87", name: "Mohamed Mahmoud Metwally Atwa Metwally", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101492", sit: "88", name: "Mohamed Mahmoud Nagy", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101493", sit: "89", name: "Mohamed Mostafa Abdelfataah", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101494", sit: "90", name: "Mohamed Mostafa Mohamed Mostafa", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101495", sit: "91", name: "Mohamed Mamdouh Ebrahim", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101496", sit: "92", name: "Mohammed Hany Fathy Mahmmod Farg Ali", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101497", sit: "93", name: "Mohamed Waleed Ahmed Fatouh", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101498", sit: "94", name: "Mohamed Walid Mohamed Elbiely", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101499", sit: "95", name: "Mahmoud Ibrahim Ibrahim Abdelwahab", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101500", sit: "96", name: "Mahmoud Ashraf Mahmoud", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101501", sit: "97", name: "Mahmoud Khalaf Mohammed Ragab Mohammed", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101502", sit: "98", name: "Mahmoud Zakery Eliwa", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101503", sit: "99", name: "Mahmoud Reda Abd Elwahed Elsawy", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101504", sit: "100", name: "Mahmoud Samir Mohamed Ghareb", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101506", sit: "101", name: "Mahmoud Ali Hamed Elkadeem", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101507", sit: "102", name: "Mahmoud Emad Ramdan", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101508", sit: "103", name: "Mahmoud Mohamed Abdelnabi Mohamed", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101509", sit: "104", name: "Mahmoud Mostafa Ali Ahmed Mostafa", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101511", sit: "105", name: "Mahmoud Yousry Mohamed Ebrahim", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101512", sit: "106", name: "Modaser Ahmed Elsaied Saad", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101513", sit: "107", name: "Maram Ahmed Abd Elazeem Hassan", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101514", sit: "108", name: "Marwa Nohamed Mamdoh Ali Elgamal", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101515", sit: "109", name: "Mariam Ahmed Ebrahem Mahmmoud Ahmed Zarad", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101516", sit: "110", name: "Mariam Ahmed Rabi", hall: "L1b", start: "11:00 AM", end: "12:00 PM"},
+
+            // L2 (11:00)
+            {id: "225101517", sit: "111", name: "Mariam Osama Mahrous Ebrahim Hammad", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101518", sit: "112", name: "Marim Elsaied Mohamed Jamal Elden Shafie", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101519", sit: "113", name: "Mariam Elsayed Eid Elsayed", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101520", sit: "114", name: "Maryam Hossam Fawzy Ahmed Oweis", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101521", sit: "115", name: "Mariam Hassan Ismaiel Ibrahem Fawaz", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101522", sit: "116", name: "Mariam Saeed Mohamed Saeed Metwaly", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101523", sit: "117", name: "Mariam Alaa Shaban Nassar", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101524", sit: "118", name: "Mariam Magdy Mostafa Ahmady", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101525", sit: "119", name: "Mariam Mohamed Ahmed El Azab", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101526", sit: "120", name: "Mariam Mohamed Amer Abdallah", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101527", sit: "121", name: "Mariam Mohamed Mohamed", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101528", sit: "122", name: "Mariam Mohamed Mahmoud Ali", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101529", sit: "123", name: "Mariam Hany Shaker Abdelmoaty", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101530", sit: "124", name: "Mariam Haytham Sabty Abofaty", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101531", sit: "125", name: "Mostafa Ekramy Eizat Hassan Hanoon", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101532", sit: "126", name: "Mostafa Ayman Nabawy Mostafa", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101533", sit: "127", name: "Mostafa Adel Mostafa", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101534", sit: "128", name: "Mostafa Mahmoud Ali Khedr", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101535", sit: "129", name: "Mustafa Madhat Mustafa Abdelati", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101536", sit: "130", name: "Moustafa Mohamed Yasain Gad", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101537", sit: "131", name: "Moaz Ahmed Ragab", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101538", sit: "132", name: "Moaz Osama Abdelgelil", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101539", sit: "133", name: "Moataz Ramdan Ahmed Ali", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101540", sit: "134", name: "Moataz Mohamed Mohamed Hassan", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101541", sit: "135", name: "Malk Ahmed Abd Elaziz", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101542", sit: "136", name: "Malak Hamada Abdelstar", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101543", sit: "137", name: "Malak Samy Elsaed Mahmoud Metoali Hamad", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101544", sit: "138", name: "Malak Talat Elwkeil", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101545", sit: "139", name: "Malak Amr Saeel Mahmoud", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101546", sit: "140", name: "Malak Mohamed Comaa Abdelaziz", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101547", sit: "141", name: "Manal Mohamed Abdelsalam", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101548", sit: "142", name: "Mennat Allah Mohamed Abdel Sattar Ali", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101549", sit: "143", name: "Menna Allah Mohamed Mahmoud El-Qotb Masoud", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101550", sit: "144", name: "Menaa Ibrahim Mustafa Ali Daewish", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101551", sit: "145", name: "Menea Eldosouky Elemam Eldosouky Elnagar", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101553", sit: "146", name: "Menna Allah Rabea", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101554", sit: "147", name: "Mena Ala Mohamed Hamdiy Mohamed Ghanem", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101555", sit: "148", name: "Mena Alah Mohammed Fathi Alshinawy Radwan", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101556", sit: "149", name: "Menaa Allah Mostafa Atiya Ahmed Abo El Hassan", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101557", sit: "150", name: "Menna Ebrahem Elsaid Ebrahem Ahmed", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101558", sit: "151", name: "Menna Ebraheem Goda Ebraheem", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101559", sit: "152", name: "Menna Sameh Mohmoud Ibrahem", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101560", sit: "153", name: "Mena Ali Ramadan", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101561", sit: "154", name: "Mena Mohamed Mahmoud", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101562", sit: "155", name: "Mona Mahmoud Mostafa Mahmoud", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101563", sit: "156", name: "Moneira El-Sayed Fathy El-Sayed Saleh", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101564", sit: "157", name: "Maha Mohamed Mahmoud Bisher", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101565", sit: "158", name: "Maha Yousri Batiha", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101566", sit: "159", name: "Mahdy Ali Mahdy Barkat", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101567", sit: "160", name: "Mohanad Mohamed Abdelmordy", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101568", sit: "161", name: "Momen Hamed Fathe Ahmed Soliman", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101569", sit: "162", name: "Momena Saeed Mostafa Mostafa Shama", hall: "L2", start: "11:00 AM", end: "12:00 PM"},
+
+            // L3 (11:00)
+            {id: "225101570", sit: "163", name: "Mai Ayman Abd Alhady", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101571", sit: "164", name: "Mayada Ek Shahat Fikry", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101572", sit: "165", name: "Myeriam Yasser Hassan", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101573", sit: "166", name: "Nadeen Elsayed Sapry Saed", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101574", sit: "167", name: "Nabil Shaban Zaid Fahim", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101575", sit: "168", name: "Nabila Tarek Mohamed Elsaid Mohamed", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101576", sit: "169", name: "Nabila Yousef Ali Mansour Galala", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101577", sit: "170", name: "Najah Mohamad Nasr Aldin Mohamad Saeed", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101578", sit: "171", name: "Nagwa Ibrahim Ibrahim", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101579", sit: "172", name: "Nada Reada Mohamed", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101580", sit: "173", name: "Nada Ahmed Mohamed", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101581", sit: "174", name: "Nada Ahmed Ismail Ahmed", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101582", sit: "175", name: "Nada Tamer Said Mohamed Elshishiny", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101583", sit: "176", name: "Nada Mamdouh Ramadan Abdalaziz", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101584", sit: "177", name: "Nada Ahmed Abd Elmonsef Abd Elkader Srour", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101585", sit: "178", name: "Nada Ramdan Hamama Ebrahim", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101586", sit: "179", name: "Nasr Abdo Nasr", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101587", sit: "180", name: "Nagham Mohamed Safy Elbakry Elsayed", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101588", sit: "181", name: "Nour Aboelsoud Omran", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101589", sit: "182", name: "Nour Ahmed Abbas Ismail", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101590", sit: "183", name: "Nour Ahmed Abdelrazek Elsayedahmed", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101591", sit: "184", name: "Nour Alaa Ezzat Ibrahim El-Tabbakh", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101592", sit: "185", name: "Nour Mohamed Gamal", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101593", sit: "186", name: "Nora Ashraf Mohamed", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101594", sit: "187", name: "Norhan Ahmed Hassan", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101595", sit: "188", name: "Nourhan Ahmed Mohamed Mohamed", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101596", sit: "189", name: "Norhan Hossam Abdlftah Sdeek", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101597", sit: "190", name: "Nourhan Abdelqawi Mohammed Reyad", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101598", sit: "191", name: "Norhan Mohamed Abomoslem Metwally Ibrahim", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101599", sit: "192", name: "Hagar Asaad Abdelmotelb Mohamed Nada", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101600", sit: "193", name: "Hager Reda Abdelaty", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101601", sit: "194", name: "Hager Abd Elhaleem Ahmed", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101602", sit: "195", name: "Hager Abdo Elawady Mohamed", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101603", sit: "196", name: "Hager Lamlom Zaki Fathala", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101604", sit: "197", name: "Hager Mohamed Ghanem Elhosary", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101605", sit: "198", name: "Hager Mohamed Fathe", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101606", sit: "199", name: "Heba Mohamed Abdelrehem Elbatal", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101607", sit: "200", name: "Heba Waleed Mohamed Diab", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101608", sit: "201", name: "Hisham Farag Kamel Mohammed Abdelghany Khlifa", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101609", sit: "202", name: "Hana Ashraf Abd Elaziz", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101610", sit: "203", name: "Hana Amgad Nassem Elatawy", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101611", sit: "204", name: "Hana Yehya Ibrahim Mahmoud", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101612", sit: "205", name: "Hend Ebrahim Alsayed Abdalaziz", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101613", sit: "206", name: "Wael Salah Ibrahim Mustafa", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101614", sit: "207", name: "Waad Ibrahim Farouk", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101615", sit: "208", name: "Wafaa Ahmed Bdeer Msoud", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101616", sit: "209", name: "Wafaa Saad Abozeid Nasef", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101617", sit: "210", name: "Wafaa Kotb Abdelmonem Saad", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101618", sit: "211", name: "Yara Ibrahim Mohamed", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101619", sit: "212", name: "Yara Elsayed Elsaeed Mohamed", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101620", sit: "213", name: "Yara Mohamed Ahmed", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101621", sit: "214", name: "Yasser Hany Hassanin", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101622", sit: "215", name: "Yasmin Reda Fathy Mohamed", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101623", sit: "216", name: "Yasmeen Samir Elpriens", hall: "L3", start: "11:00 AM", end: "12:00 PM"},
+
+            // L4 (11:00)
+            {id: "225101624", sit: "217", name: "Yasmin Abdelrahman Fathy Hassan El-Saragy", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101625", sit: "218", name: "Yasmen Abdelaziz Abdalsalam Abdelaziz", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101626", sit: "219", name: "Yasmeen Nashat Esmail Ali Brakat", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101627", sit: "220", name: "Youssef Elsayed Salah Mahmoud", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101628", sit: "221", name: "Youssef Ashraf Kamel Marey", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101629", sit: "222", name: "Youssef Reda Abdelmawgoud Ahmed Ibrahim", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101630", sit: "223", name: "Yousef Sobhy Ashour Saed", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101631", sit: "224", name: "Yousef Abdelmgeed Ahmed", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101632", sit: "225", name: "Yousef Magdy Ali", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101633", sit: "226", name: "Yousef Mohammed Said Ahmed Ibrahim Sallam", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101636", sit: "227", name: "Yousef Mahmoued Mohamed Okasha", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101637", sit: "228", name: "Youssef Mokhtar Farg", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101638", sit: "229", name: "Youssef Waleed Abd Elhady Ahmed", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101639", sit: "230", name: "Reem Yahya Abdelsalam", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101640", sit: "231", name: "Atef Ahmed Atef Ahmed Ebrahim", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101641", sit: "232", name: "Shahd Ebrahim Abdrabo Abdelaziz", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101642", sit: "233", name: "Yousef Hassan Ali Hassan Salem", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101643", sit: "234", name: "Sama Gomaa Mohamed Ibrahim", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101644", sit: "235", name: "Moaz Mohamed Yosre Mohamed Elnagar", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101645", sit: "236", name: "Bakr Mohamed Bakr Abd Elwarth", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101646", sit: "237", name: "Ahmed Mohamed Kamel Mahmoud", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101647", sit: "238", name: "Shawky Ahmed Shawky", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101648", sit: "239", name: "Rewaa Raed Fathy", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101649", sit: "240", name: "Rania Elsayed Samir Elboraie", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101650", sit: "241", name: "Mohamed Atia Fatahlah Atia", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101651", sit: "242", name: "Mostafa Ali Abdalaty Elsayed", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101652", sit: "243", name: "Mariam Khamis Mohamed Mostafa", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101653", sit: "244", name: "Abd Elrahman Samy Fahmy", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101654", sit: "245", name: "Mohamed Mustafa Mohamed Abd Elfatah", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101655", sit: "246", name: "Helal Mohamed Helal Abd Elaziz", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101656", sit: "247", name: "Allya Hosame Adel Abd Elghany Hassan", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101657", sit: "248", name: "Eman Abdellah Abdelghany Khaireldin", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101658", sit: "249", name: "Mahmoud Adel Kandel", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101659", sit: "250", name: "Aya Hassan Ramadan Abo Regal", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101660", sit: "251", name: "Shaza Mohamed Salah Elshnawy", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101661", sit: "252", name: "Aya Hany Abd Al Fatah", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101662", sit: "253", name: "Khaled Mohamed Elsayed Eltamry", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101663", sit: "254", name: "Bashaher Abdullah Aljohani", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101664", sit: "255", name: "Talal Mohamed Hammed Alshammari", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101665", sit: "256", name: "Halah Faisal Mohammed Abdalgader", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101666", sit: "257", name: "Malak Ahmed Ezzat Mohamed Shehata", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101667", sit: "258", name: "Marim Amin Elsayed Attia Salim", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101668", sit: "259", name: "Mohamed Sobhy Mohamed Abd Elfatah Ayad", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101669", sit: "260", name: "Asmaa Mohamed Saad Elsherbeny Elrefaae", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101670", sit: "261", name: "Donia Wael Salah Abd Elnaby Mohamed", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101671", sit: "262", name: "Menna Mohamed Ahmed Mohamed", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101673", sit: "263", name: "Youssef Hamam Ezz Eldin Ahmed", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101674", sit: "264", name: "Ayda Essam Abdelrahman Mohamed Elsharawy", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101675", sit: "265", name: "Shorouk Ramadan Genaidy Zaki Mohamed", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101677", sit: "266", name: "Adham Emad Mohamed Eid", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101678", sit: "267", name: "Asmaa Reda Mahmoud Mohammed Alhawary", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101679", sit: "268", name: "Mahmoud Yasser Mohamed Ghazy Fouda", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101680", sit: "269", name: "Alaa Alaa Elsayed Abdelrehim", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101681", sit: "270", name: "Mostafa Ebrahim Mostafa Ahmed Ebrahim", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101682", sit: "271", name: "Zeyad Hassan Mohammed", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101683", sit: "272", name: "Abdullah Faisal H Samman", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101684", sit: "273", name: "Turki Ali S Almarwani", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101685", sit: "274", name: "Yasir Fahad O Aljohani", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101686", sit: "275", name: "Retaj Ahmed M Aljohani", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101687", sit: "276", name: "Mohamed Gamal Megahed", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101688", sit: "277", name: "Mohamed Maged Subhy Mohamed", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101689", sit: "278", name: "Fatma Amad Slama", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101690", sit: "279", name: "Dina Gaber Mohamed Gaber", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101691", sit: "280", name: "Shahd Hamed Elhoseny", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101692", sit: "281", name: "Mohamed Ebrahim Mohamed Elmagrabe Nasef", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101693", sit: "282", name: "Fahmy Emad Fahmy Mustafa", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101694", sit: "283", name: "Hend Hany Abd Hamid Ghazy", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101695", sit: "284", name: "Sara Emad Hamdy Seliman Seliman", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101696", sit: "285", name: "Mahmoud Aaboelhasan Elshazly", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101697", sit: "286", name: "Sobhy Hassan Sobhy Hassan Youssef", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101698", sit: "287", name: "Abdelrhman Sabry Abselhalim Ebrahim", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101811", sit: "288", name: "Mohamed Abd Elbaset Atya", hall: "L4", start: "11:00 AM", end: "12:00 PM"},
+            {id: "225101839", sit: "289", name: "Mona Mohammed Abd Elraof Mohammed Zedain", hall: "L4", start: "11:00 AM", end: "12:00 PM"}
+        ];
+
+        const examDateStr = "2026-01-05";
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateDateDisplay();
+            document.getElementById('searchInput').addEventListener('input', handleSearch);
+        });
+
+        function updateDateDisplay() {
+            const date = new Date(examDateStr);
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('examDateDisplay').innerText = date.toLocaleDateString('ar-EG', options);
+            updateDaysRemaining();
+        }
+
+        function updateDaysRemaining() {
+            const today = new Date();
+            today.setHours(0,0,0,0);
+            const exam = new Date(examDateStr);
+            exam.setHours(0,0,0,0);
+
+            const diffTime = exam - today;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+            const daysElem = document.getElementById('daysRemaining');
+            daysElem.className = '';
+
+            if (diffDays === 0) {
+                daysElem.innerText = "اليوم";
+                daysElem.classList.add('days-gray');
+            } else if (diffDays < 0) {
+                daysElem.innerText = "انتهى";
+                daysElem.classList.add('days-gray');
+            } else {
+                daysElem.innerText = `متبقي ${diffDays} يوم`;
+                if (diffDays <= 3) {
+                    daysElem.classList.add('days-red');
+                } else {
+                    daysElem.classList.add('days-green');
+                }
+            }
+        }
+
+        function handleSearch() {
+            const query = document.getElementById('searchInput').value.trim();
+            const resultsContainer = document.getElementById('resultsContainer');
+            const totalStudentsDiv = document.getElementById('totalStudents');
+            const daysRemainingDiv = document.getElementById('daysRemaining');
+            const legendInfo = document.getElementById('legendInfo');
+
+            resultsContainer.innerHTML = '';
+            legendInfo.style.display = 'none';
+
+            if (query === '') {
+                totalStudentsDiv.style.display = 'block';
+                daysRemainingDiv.style.display = 'none';
+                return;
+            }
+
+            totalStudentsDiv.style.display = 'none';
+
+            const results = studentsData.filter(student => {
+                if (student.id === query) return true;
+                if (student.name.toLowerCase() === query.toLowerCase()) return true;
+                return false;
+            });
+
+            daysRemainingDiv.style.display = 'block';
+            
+            if (results.length > 0) {
+                results.forEach((student, index) => {
+                    const card = document.createElement('div');
+                    card.className = 'student-card';
+                    card.style.animationDelay = `${index * 0.1}s`;
+
+                    const duration = calculateDuration(student.start, student.end);
+
+                    card.innerHTML = `
+                        <div class="data-box">
+                            <span class="data-label">الاسم</span>
+                            <span class="data-value">${student.name}</span>
+                        </div>
+                        <div class="data-box">
+                            <span class="data-label">كود الطالب (ID)</span>
+                            <span class="data-value">${student.id}</span>
+                        </div>
+                        <div class="data-box">
+                            <span class="data-label">رقم الجلوس (Sit)</span>
+                            <span class="data-value">${student.sit}</span>
+                        </div>
+                        <div class="data-box">
+                            <span class="data-label">القاعة</span>
+                            <span class="data-value">${student.hall}</span>
+                        </div>
+                        <div class="data-box">
+                            <span class="data-label">وقت البداية</span>
+                            <span class="data-value">${student.start}</span>
+                        </div>
+                        <div class="data-box">
+                            <span class="data-label">وقت النهاية</span>
+                            <span class="data-value">${student.end}</span>
+                        </div>
+                        <div class="data-box">
+                            <span class="data-label">مدة الامتحان</span>
+                            <span class="data-value">${duration}</span>
+                        </div>
+                    `;
+                    resultsContainer.appendChild(card);
+                });
+                legendInfo.style.display = 'block';
+            } else {
+                resultsContainer.innerHTML = '<div style="text-align:center; font-weight:bold; color:#000;">لا توجد نتائج مطابقة</div>';
+            }
+        }
+
+        function calculateDuration(start, end) {
+            const parseTime = (timeStr) => {
+                const [time, modifier] = timeStr.split(' ');
+                let [hours, minutes] = time.split(':');
+                if (hours === '12') hours = '00';
+                if (modifier === 'PM') hours = parseInt(hours) + 12;
+                return parseInt(hours) * 60 + parseInt(minutes);
+            };
+
+            const startMins = parseTime(start);
+            const endMins = parseTime(end);
+            const diff = endMins - startMins;
+            return `${diff} دقيقة`;
+        }
+    </script>
+</body>
+</html>

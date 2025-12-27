@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Schedule - KSIU</title>
+    <style>
+        /* Base Reset & Typography */
+        :root {
+            --primary-gold: #D4AF37;
+            --secondary-gold: #FFD700;
+            --text-dark: #1a1a1a;
+            --bg-white: #ffffff;
+            --danger-red: #d32f2f;
+            --safe-green: #2e7d32;
+            --font-main: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-main);
+            /* Critical Requirement: Clear, Bold, Dark Text, Appropriate Size */
+            font-weight: 600;
+            color: var(--text-dark);
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background Gradient (Gold-White Smooth) */
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #ffffff, var(--secondary-gold), #ffffff);
+            background-size: 200% 200%;
+            z-index: -1;
+            animation: gradientMove 8s ease infinite;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Layout Container */
+        .container {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            animation: fadeInSlideUp 0.8s ease-out;
+        }
+
+        @keyframes fadeInSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--primary-gold);
+            padding-bottom: 15px;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary-gold);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+            margin-left: auto; /* Move to right since RTL, but prompt said "Top Left" - in RTL logical left is visual right. 
+                                  Wait, prompt said "شعار أعلى اليسار: اعرض KSIU". 
+                                  In RTL layout, "top left" means visually top left. 
+                                  To place it visually left in RTL, we can set margin-right: auto or float: left. 
+                                  Let's use margin-right: auto to push it to the left side. */
+            margin-right: auto;
+            margin-left: 0;
+        }
+
+        /* Sub-header: By Mohamed Salah */
+        .author {
+            font-size: 1.1rem;
+            color: #444;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        /* Course Info Section */
+        .course-info {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 15px;
+            text-align: center;
+            border: 1px solid var(--primary-gold);
+        }
+
+        .course-title {
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+            color: #000;
+        }
+
+        .details-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            font-size: 1rem;
+            color: #333;
+        }
+
+        /* Countdown Timer */
+        .countdown-box {
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .countdown-text {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .text-green { color: var(--safe-green); }
+        .text-red { color: var(--danger-red); }
+
+        /* Hall Mapping Legend */
+        .hall-mapping {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: rgba(212, 175, 55, 0.1);
+            border-radius: 8px;
+            border: 1px dashed var(--primary-gold);
+        }
+        .mapping-title {
+            font-size: 1rem;
+            margin-bottom: 5px;
+            display: block;
+        }
+        .mapping-content {
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+        }
+
+        /* Search Section */
+        .search-section {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        input[type="search"] {
+            width: 100%;
+            padding: 16px;
+            font-size: 1.1rem;
+            border: 2px solid var(--primary-gold);
+            border-radius: 50px;
+            outline: none;
+            font-weight: 600;
+            text-align: center;
+            transition: box-shadow 0.3s;
+        }
+
+        input[type="search"]:focus {
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+        }
+
+        /* Stats */
+        .stats {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            color: #444;
+        }
+
+        /* Results Grid */
+        .results-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding-bottom: 40px;
+        }
+
+        .student-card {
+            background: #fff;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            border-top: 4px solid var(--primary-gold);
+            animation: fadeInSlideUp 0.5s ease-out;
+        }
+
+        /* 7 Boxes Grid for Results */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); /* Mobile friendly: 2 columns */
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        /* Make Name span full width */
+        .info-item.full-width {
+            grid-column: span 2;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 5px;
+        }
+
+        .info-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #f9f9f9;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .box-label {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .box-value {
+            font-size: 1.1rem;
+            color: #000;
+            font-weight: 700;
+        }
+
+        .student-name {
+            font-size: 1.3rem;
+            color: var(--text-dark);
+            font-weight: 700;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: auto;
+            text-align: center;
+            padding: 20px;
+            background: #fff;
+            color: var(--text-dark);
+            border-top: 1px solid #ddd;
+            font-weight: 600;
+        }
+
+        /* Helper for No Results */
+        .no-results {
+            text-align: center;
+            padding: 20px;
+            font-size: 1.2rem;
+            color: #777;
+        }
+
+        @media (min-width: 768px) {
+            .info-grid {
+                grid-template-columns: repeat(3, 1fr); /* Desktop: 3 columns maybe, or keep 2 for readability */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="animated-bg"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="logo">KSIU</div>
+        </header>
+
+        <!-- By Line -->
+        <div class="author">By Mohamed Salah</div>
+
+        <!-- Course Info -->
+        <div class="course-info">
+            <div class="course-title">Epidemiology (for Nursing)</div>
+            <div class="details-row">
+                <span>CMS381</span> | 
+                <span id="examDateDisplay">2026-01-05</span> | 
+                <span id="examDayDisplay">الاثنين</span>
+            </div>
+        </div>
+
+        <!-- Countdown -->
+        <div class="countdown-box">
+            <div id="countdownTimer" class="countdown-text">جاري الحساب...</div>
+        </div>
+
+        <!-- Hall Mapping Legend -->
+        <div class="hall-mapping">
+            <span class="mapping-title">تحويلات القاعات</span>
+            <div class="mapping-content">A → L3 &nbsp;|&nbsp; B → L4 &nbsp;|&nbsp; C → L2 &nbsp;|&nbsp; D → L1A &nbsp;|&nbsp; E → L1B</div>
+        </div>
+
+        <!-- Search -->
+        <div class="search-section">
+            <input type="search" id="searchInput" placeholder="ID & NAME" autocomplete="off">
+        </div>
+
+        <!-- Stats -->
+        <div class="stats" id="statsDisplay">
+            عدد الطلاب: <span id="totalCount">0</span>
+        </div>
+
+        <!-- Results Area -->
+        <div id="resultsArea" class="results-container">
+            <!-- Results will be injected here -->
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        Final Exams - Nursing Level 3
+    </footer>
+
+    <script>
+        // --- DATA EXTRACTION ---
+        // Manually extracted from the provided PDF content blocks
+        // Fields: id, sitNr, name, hall, start, end, date, course
+        const studentsData = [
+            // L1b (Page 79) - 20 Students
+            {id: "221101339", sitNr: "71", name: "Shimaa Mohamed Gomaa Mamoun", hall: "L1b", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "222100913", sitNr: "72", name: "Ahmed Emad Abd Elfatah Ebrahim", hall: "L1b", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "222100925", sitNr: "73", name: "Ahmed Gaber Salah Alden Abdul Qadir", hall: "L1b", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "222100933", sitNr: "74", name: "Nourhan Hussein Musa Jebali", hall: "L1b", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "222100937", sitNr: "75", name: "Elsyed Reda Abdelmawgod Ahmed", hall: "L1b", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "222100938", sitNr: "76", name: "Mohamed Mustafa Ibrahem Mohamed Elsherbiny", hall: "L1b", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "222100940", sitNr: "77", name: "Mohamed Mossad Shaaban Adel Karim", hall: "L1b", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "222100946", sitNr: "78", name: "Assem Mohamed Mohamed Ahmed", hall: "L1b", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "222100949", sitNr: "79", name: "Ahmed Mohsen Omar Ali", hall: "L1b", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "222100975", sitNr: "80", name: "Amr Abbas Abbas Elshobary", hall: "L1b", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "222100976", sitNr: "81", name: "Mahmoud Samy Elsaid Ali", hall: "L1b", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "222100991", sitNr: "82", name: "Mohamed Aboalkher Riad Gaber", hall: "L1b", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "222100993", sitNr: "83", name: "Waseem Mosaad Shehata Hamed", hall: "L1b", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "222100994", sitNr: "84", name: "Youssif Emad Youssif Amin Heiba", hall: "L1b", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "222101009", sitNr: "85", name: "Omnia Gamal Alsaied Ibrahim Ali Alsheikh", hall: "L1b", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "222101015", sitNr: "86", name: "Abdelmegid Emara Abdelmegid Youssef", hall: "L1b", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "222101025", sitNr: "87", name: "Ahmed Walid Abd Elhamed Abo Esmail", hall: "L1b", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "222101026", sitNr: "88", name: "Omr Abd Elkriam Fawzy Abdelkarim Nofl", hall: "L1b", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100900", sitNr: "89", name: "Abdalrazik Ali Ali Abdalrazik Almegaes", hall: "L1b", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100901", sitNr: "90", name: "Abdelaziz Bayome Bayome Abdelaziz Abdeldaym", hall: "L1b", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+
+            // L2 (Page 80) - 52 Students
+            {id: "223100903", sitNr: "91", name: "Ahmed Mahamoud Salah Mostafa Sayed Ahmed", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100905", sitNr: "92", name: "Alaa Ashraf Ashraf Salah Mohamed", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100906", sitNr: "93", name: "Fatma Hesham Abdelelah Ahmed Emran", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100907", sitNr: "94", name: "Hasnaa Gamal Ali El Sheikh", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100908", sitNr: "95", name: "Ibrahim Nazeh Nazeh Ibrahim Metwally", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100909", sitNr: "96", name: "Jihad Mahmoud Said Ali Salem", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100910", sitNr: "97", name: "Mohamed Atef Abdel Fattah Hussein", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100914", sitNr: "98", name: "Mostafa Taha Taha Abd Almonem", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100916", sitNr: "99", name: "Rahma Muhammad Rabie Ahmed Ali", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100918", sitNr: "100", name: "Rahma Al-Rifai Ibrahim Al-Desouki", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100921", sitNr: "101", name: "Sultan Abdul Rahim Muhammad Al-Wakil", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100923", sitNr: "102", name: "Alaa Abdelkhalek Meshref Nasralla Khamis", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100924", sitNr: "103", name: "Elsayed Elsaed Elsaed Farouk Attia", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100925", sitNr: "104", name: "Mena Muhammad Abdel Aziz Attia Muhammad", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100926", sitNr: "105", name: "Sondos Haythm Mohamad Moktar Goneme Elshekha", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100927", sitNr: "106", name: "Abanob Amil Amil Wahba Zakhary", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100931", sitNr: "107", name: "Abdelrahman Atef Atef Ramadan Elmekawy", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100933", sitNr: "108", name: "Abdul Rahman Khaled Ali Mohamed", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100934", sitNr: "109", name: "Abdul Rahman Munji Al-Sayyed", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100937", sitNr: "110", name: "Abeer Hassn Mohamed Hassn Haraz", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100938", sitNr: "111", name: "Abullah Ragab Ragab Sharnouby Abdelsalam", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100939", sitNr: "112", name: "Ahmed Abd Al Raouf Fouad Al Awar", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100940", sitNr: "113", name: "Ahmed Abdallah Abdallah Mahmoud Abdallah", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100941", sitNr: "114", name: "Ahmed Abdallah Abdallah Mohamed Elsayed", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100943", sitNr: "115", name: "Ahmed Abdel Abdo Abu Zaid", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100944", sitNr: "116", name: "Ahmed Ali Ali Hussein Mohamed", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100945", sitNr: "117", name: "Ahmed Ali Mohamed Ali Kediha", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100946", sitNr: "118", name: "Ahmed Faheem Faheem Mohamed Faheem", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100948", sitNr: "119", name: "Ahmed Hamdy Ahmed Abo Nofal", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100950", sitNr: "120", name: "Ahmed Hesham Hesham Ali Ahmed", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100954", sitNr: "121", name: "Ahmed Mohamed Mohamed Salaheldean Alahmdi", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100957", sitNr: "122", name: "Ahmed Tharwat Tharwat Fathy Ahmed", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100959", sitNr: "123", name: "Ahmed Yasser Yasser Ali Auf", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100961", sitNr: "124", name: "Aida Ahmed Ahmed Marwan Ahmed", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100962", sitNr: "125", name: "Alaa Aalaa Aalaa Shihatuh Hamid", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100963", sitNr: "126", name: "Alaa Azam Azam Abdelghani Elgebaly", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100964", sitNr: "127", name: "Alaa Waleed Ahmed Fatoh Elanany", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100965", sitNr: "128", name: "Ali Ahmed Mohamed Elsayed Ayad", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100966", sitNr: "129", name: "Ali Ali Hassan Ahmed Agena", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100967", sitNr: "130", name: "Ali Mohamed Mohamed Omar Fathallah", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100968", sitNr: "131", name: "Alshaimaa Mahdi Mahdi Abdelkhalek Ahmed", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100970", sitNr: "132", name: "Amera Mohamed Mohamed Nabil Marzouq", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100971", sitNr: "133", name: "Amira Elsayed Hassan Ibrahim Salem", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100972", sitNr: "134", name: "Amira Mohamed Saber El-Ashmawy", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100973", sitNr: "135", name: "Amr Emad Abd Elzaher Elgonamy", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100974", sitNr: "136", name: "Amr Mohamed Mohamed Diab Hassan", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100975", sitNr: "137", name: "Amr Mohamed El Sayd Mohamed", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100976", sitNr: "138", name: "Amr Salah Abdelhamed Mahmoud Khedr", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100977", sitNr: "139", name: "Areej Ahmed Mustafa Al-Sayed", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100978", sitNr: "140", name: "Ashraqat Husayn Husayn Al-Anwar", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100979", sitNr: "141", name: "Asmaa Abdel Mohamed Attia Ibrahim", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100980", sitNr: "142", name: "Atef Esam Saad Mahmoud Elgamal", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100981", sitNr: "143", name: "Aya Attia Abdelhamed Attia Attia", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100982", sitNr: "144", name: "Aya El Shahat Mohamed Shanb", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100983", sitNr: "145", name: "Aya Hmada Elshamly Yousef Kandil", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100984", sitNr: "146", name: "Aya Jamal Latif Ibrahim Daqmaq", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100985", sitNr: "147", name: "Ayman Shaban Sayed Mohamed Yassin", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100986", sitNr: "148", name: "Basant Al-Saeed Muhammad Rizk Bakri", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100987", sitNr: "149", name: "Basant Hany Ibrahim Ramadan Mohamed", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100988", sitNr: "150", name: "Basma Mohamed Mohamed Ibrahim Abd Khaleq Abu Zwain", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100989", sitNr: "151", name: "Basmala Sabry Mohamed Ali Mosa", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100990", sitNr: "152", name: "Dalia Yasser Yasser Ibrahim Ibrahim", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100991", sitNr: "153", name: "Doaa Sheref Soleman Salem Azam", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100992", sitNr: "154", name: "Ebrahim Esmil Mohamed Mohamed Komeh", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100993", sitNr: "155", name: "Ehab Mohamed Ehab Mohamed Elbastawesy", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100995", sitNr: "156", name: "Elsayed Abdul Ibrahim Hassanein Ashour", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100996", sitNr: "157", name: "Eman Abo Alhaytham Emam Abo Dahwa", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100997", sitNr: "158", name: "Eman Elsayed Abd-Alaal Arfa", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223100998", sitNr: "159", name: "Eman Hany Hany Awad Abdullah", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101000", sitNr: "160", name: "Fares Motamed Motamed Hadad Yousef", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101001", sitNr: "161", name: "Farha Rajab Rajab Mansour Abbas", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101005", sitNr: "162", name: "Habeba Abdelrahman Nada Ahmed Kasem", hall: "L2", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+
+            // L3 (Page 81) - 54 Students
+            {id: "223101006", sitNr: "163", name: "Habiba Mahmoud Mohamed El Tantawy", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101007", sitNr: "164", name: "Hager Mahmoud Lotfi Mahmoud Ibrahim", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101010", sitNr: "165", name: "Hamed Ahmed Mahmoud Elmorshdy Ali", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101012", sitNr: "166", name: "Hanan Salah Mahmoud Ahmed Musa", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101013", sitNr: "167", name: "Hanan Wael Mohammed Hamad Zayed", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101014", sitNr: "168", name: "Haneen Mohamed Mohamed El Refai", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101015", sitNr: "169", name: "Hazem Hassan Hassan Ahmed Hassan", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101016", sitNr: "170", name: "Hazem Mohamed Eid Mahmoud Fayoud", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101018", sitNr: "171", name: "Heba Abdelhalim Hassan Elshih Yousef", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101019", sitNr: "172", name: "Hend Ali Sedek Ali Elngole", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101020", sitNr: "173", name: "Huda Hamed Ali Hamed Elrefaay", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101021", sitNr: "174", name: "Hussein Mohamed Mohamed Hussein Dekiesh", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101022", sitNr: "175", name: "Ibrahim Ahmed Ahmed Mohamed Goda", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101023", sitNr: "176", name: "Ibrahim Ayman Ibrahim Abdel Fattah", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101024", sitNr: "177", name: "Ibrahim El-Sayed Metwally El-Borai", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101026", sitNr: "178", name: "Ibrahim Saper Saper Ibrahim Ghaleb", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101027", sitNr: "179", name: "Ibrahim Shalaby Sayed Hamad Mohamed", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101030", sitNr: "180", name: "Israa Adel Al -Sayed Nassef", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101033", sitNr: "181", name: "Khaled Ezzat Hassan El Sawy", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101034", sitNr: "182", name: "Khloud Helmey Mohamed Abdelhamid Ashour", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101037", sitNr: "183", name: "Mahmoud Abdelrahman Abdelrahman Elhalaby Ahmed", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101039", sitNr: "184", name: "Mahmoud Mohamed Smir Mohamed Oweda", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101040", sitNr: "185", name: "Malak Alaa Ahmed El Gamel", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101042", sitNr: "186", name: "Mariam Eid Eid Mahmoud Ghozlan", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101043", sitNr: "187", name: "Mariam Hany Hany Wajih Mohammad", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101044", sitNr: "188", name: "Mariam Reda Reda Abdalaty Aboalmatey", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101046", sitNr: "189", name: "Mariem Sayed Sayed Shehatta Mahmoud", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101051", sitNr: "190", name: "Menaaalla Ibrahim Muhammad Muhammad Bayoumi", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101052", sitNr: "191", name: "Mina Sharckawy Sharckawy Khalaf Aziz", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101053", sitNr: "192", name: "Moaz Mohamed Feutoh Elsayed Ahmed", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101055", sitNr: "193", name: "Mohamad Khaled Khaled Mohamad Ali", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101056", sitNr: "194", name: "Mohamed Abd El Wahed Mohamed Mohamed Nosier", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101057", sitNr: "195", name: "Muhammad Abdel Sadiq Abdel Majid", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101058", sitNr: "196", name: "Mohamed Abdelaziz Sayed Ahmed Elatomy", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101059", sitNr: "197", name: "Mohamed Abdullah Mohamed Al Bashbishi", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101061", sitNr: "198", name: "Mohamed Ahmed Shehata Ahmed Nafeh", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101063", sitNr: "199", name: "Mohamed Amir Amir Abdelaty Awad", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101065", sitNr: "200", name: "Mohamed Atef Atef Mohamed Elghanam", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101066", sitNr: "201", name: "Mohamed Atef Elwady Mahmoud Mohamed", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101067", sitNr: "202", name: "Mohamed Ayman Ayman Sobhi Mohammed", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101068", sitNr: "203", name: "Mohamed Elsayed Elsayed Ramadan Sheref", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101070", sitNr: "204", name: "Mohamed Essam Ahmed Mohamed Sakr", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101072", sitNr: "205", name: "Mohamed Hassan Abd Elkaleak Eid", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101082", sitNr: "206", name: "Mohamed Sayed Mohamed Mahmoud Abdallah", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101084", sitNr: "207", name: "Mohammed Hesham Abd Alhadi Elsayed", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101085", sitNr: "208", name: "Mona Hafez Elsayd Hafez Fouda", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101086", sitNr: "209", name: "Mostafa Ahmed Ibrahim Abd Aljalil", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101088", sitNr: "210", name: "Mostafa Mohamed Mohamed Mostafa Asfour", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101089", sitNr: "211", name: "Mostafa Shaaban Ramadan Ibrahim Ahmed", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101091", sitNr: "212", name: "Mohammad Tamer Khalil Hussein Desouky", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101092", sitNr: "213", name: "Mustafa Abdelqader Mohamed Abdelmawla Salameh", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101095", sitNr: "214", name: "Nada Ashraf Elwahab Mohamed Elafifi", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101096", sitNr: "215", name: "Nadia Ali Ali Abdelghany Shokr", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101097", sitNr: "216", name: "Naeema Hamdy Hamdy Hamed Hanoun", hall: "L3", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+
+            // L4 (Page 82) - 80 Students
+            {id: "223101099", sitNr: "217", name: "Nour Mohammed Mohammed Mohammed Mansour", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101100", sitNr: "218", name: "Nour Wael Mohamed Abd Elghany", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101102", sitNr: "219", name: "Nouran Ahmed Mohamed Abdullah Allam", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101103", sitNr: "220", name: "Nourhan Youssef Youssef Abdellah Abdelaty", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101104", sitNr: "221", name: "Omar Ebrahem Ebrahem Samer Amer", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101105", sitNr: "222", name: "Omar Sobhy Abdelrazek Ebrahim Taha", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101106", sitNr: "223", name: "Osama Karim Eldin Mosaad Elghandoor", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101107", sitNr: "224", name: "Rahma Ahmed Khalaf Allah Shehata Morsy", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101108", sitNr: "225", name: "Rahma Gharib Muhammad Ahmed Hussein", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101109", sitNr: "226", name: "Rahma Saeed Saeed Abed Rabbo", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101110", sitNr: "227", name: "Rana Ahmed Sami Kotb Elsayed", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101111", sitNr: "228", name: "Rana Reda Reda Hasan Alkholy", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101112", sitNr: "229", name: "Rania Ahmed Ahmed Mohamed Shukr", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101114", sitNr: "230", name: "Reem Hatem Hatem Elraie Elbltagy", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101115", sitNr: "231", name: "Reem Ibrahim Al-Desouki Hawass", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101116", sitNr: "232", name: "Reham Hany Hany Alsaid Shokr", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101117", sitNr: "233", name: "Reham Khamis Eid Mohamed Khedr", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101118", sitNr: "234", name: "Rovan Ahmed Abu Zaid Ali", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101119", sitNr: "235", name: "Rowan Ibrahim Khairy Atia Shaaban", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101120", sitNr: "236", name: "Rushdi Mahmoud Mahmoud Rushdi Saqr", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101123", sitNr: "237", name: "Said Waled Waled Hassan Shahata", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101124", sitNr: "238", name: "Saif Al-Islam Abdulaziz Al-Shazly", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101126", sitNr: "239", name: "Salwa Mohamed Omar Ali Elsndewi", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101127", sitNr: "240", name: "Sami Abdel Samiea Talaat Al-Anani", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101128", sitNr: "241", name: "Sara Othman Lotfy Mohamed Abdellatif", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101129", sitNr: "242", name: "Sarah Hamdi Fathallah Al-Nahhas", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101130", sitNr: "243", name: "Sarah Said Said Mustafa Al-Nahrawi", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101131", sitNr: "244", name: "Shahd Adel Abedelhamed Abo Elftoh", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101132", sitNr: "245", name: "Shahd Ahmed Ahmed Beder Mahmoud", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101133", sitNr: "246", name: "Shahd Ahmed Ahmed Elsayed Amin", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101134", sitNr: "247", name: "Shahd Alaa Sobhy Abdel Qader Sorour", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101136", sitNr: "248", name: "Shahd Mohamed Hussien Mohamed Ali", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101137", sitNr: "249", name: "Shahd Mohamed Metwally Ahmed Alwakil", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101140", sitNr: "250", name: "Shahenda Ramzy Ramzy Roshdy Okasha", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101141", sitNr: "251", name: "Shaima Nematallah Nasr Rajab Shehata", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101142", sitNr: "252", name: "Shehabeldin Ashraf Mohamed Mohamed Ibrahim", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101143", sitNr: "253", name: "Sherif Abdelrazek Abdelrazek Mohamed Abdelrazek", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101144", sitNr: "254", name: "Sherif Shabaan Shabaan Mohamed Ali", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101146", sitNr: "255", name: "Shorouk Mohamed Nabil Ramadan Salim", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101150", sitNr: "256", name: "Sohila Waheed Waheed Gaber Salem", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101152", sitNr: "257", name: "Tassnim Abdalnasser Albadry Hussein Osman", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101153", sitNr: "258", name: "Tawfik Fathy Fathy Tawfik Mohamed", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101154", sitNr: "259", name: "Yasmine Yousef Yousef Maghawry Ahmed", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101155", sitNr: "260", name: "Younis Shehta Abdelaziz Ibrahim Shehtua", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101156", sitNr: "261", name: "Yousef Anwar Mahmud Ahmad Elwakel", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101157", sitNr: "262", name: "Yousef Basam Nemr Abd Elbasit", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101158", sitNr: "263", name: "Yousry Walid Walid Mohamed Youssef", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101160", sitNr: "264", name: "Youssef Hamed Abdelrazek Mohamed Khalifa", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101164", sitNr: "265", name: "Youssef Yasser Yasser Nasr Ebad", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101165", sitNr: "266", name: "Zahwa Salem Salem Eid Husays", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101166", sitNr: "267", name: "Zyad Ayman Saad Abdelhalim Abdelhamid", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101167", sitNr: "268", name: "Zaynab Esmat Esmat Abdelhay Mohammed", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101170", sitNr: "269", name: "Ziad Sameh Aldesouki Abu Abdullah", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101171", sitNr: "270", name: "Ziyad Zakaria Muttalib Al-Makawi", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101172", sitNr: "271", name: "Ahmed Saad Muhammad Mustafa Dabour", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101173", sitNr: "272", name: "Abdel Fattah Fattah Abdel Aziz", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101174", sitNr: "273", name: "Amal Abdel Abdel Aziz Hassan", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101177", sitNr: "274", name: "Mario Malak Malak Nabil Nashed", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101178", sitNr: "275", name: "Shahra Khaled Khaled Mohammed Ibrahim", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101180", sitNr: "276", name: "Rehab Ashraf Elsaied Ibrahim Suleiman", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101182", sitNr: "277", name: "Ahmed Saad Muhammad Al-Shahat", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101183", sitNr: "278", name: "Mohamed Ehab Ehab Syed Mohamed", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101184", sitNr: "279", name: "Aya Reda Zaki Abdel Majeed", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101185", sitNr: "280", name: "Ammar Abdel Idris Mustafa Hamida", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101187", sitNr: "281", name: "Fatma Ibrahim Sayyid Abo Saleh", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101189", sitNr: "282", name: "Abdel Hakim Hakim Al-Basyouni", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101190", sitNr: "283", name: "Janna Muhammad Ahmed Shaybah Hegazy", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101191", sitNr: "284", name: "Amira Salem Sabah Mohammed Saleem", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101192", sitNr: "285", name: "Mennatallah Muhammad Bikhatirih", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101193", sitNr: "286", name: "Samar Kamal Din Khudari Ali", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101194", sitNr: "287", name: "Muhammad Ayman Abdel Salam Rady", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101195", sitNr: "288", name: "Ahmed Mohamed Mohamed Ahmady Ali", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101196", sitNr: "289", name: "Heba Talal Ghaffar Maligy Yahya", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101422", sitNr: "290", name: "Yasser Assem Assem Abdullah Eid", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101425", sitNr: "291", name: "Khadija Ahmed Saree Jabali Sobeih", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101426", sitNr: "292", name: "Mohamed Gamal Mansour Mahmoud Mohamed", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101433", sitNr: "293", name: "Shahd Ibrahim Saad Ali Elshater", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101434", sitNr: "294", name: "Khaled Waled Waled Ali Hamood", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "223101435", sitNr: "295", name: "Mai Abdlnabe Abdlnabe Mohamed Mglash", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"},
+            {id: "224101414", sitNr: "296", name: "Abdelrahman Mostafa Ibrahim Elnahriry", hall: "L4", start: "02:00 PM", end: "03:00 PM", date: "2026-01-05", course: "CMS381"}
+        ];
+
+        const totalStudents = studentsData.length;
+
+        // --- DOM Elements ---
+        const totalCountEl = document.getElementById('totalCount');
+        const resultsArea = document.getElementById('resultsArea');
+        const searchInput = document.getElementById('searchInput');
+        const countdownTimer = document.getElementById('countdownTimer');
+
+        // --- Init Stats ---
+        totalCountEl.textContent = totalStudents;
+
+        // --- Date & Day Display ---
+        const examDateStr = "2026-01-05";
+        const examDateObj = new Date(examDateStr);
+        
+        // Day in Arabic
+        const daysInArabic = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+        document.getElementById('examDayDisplay').textContent = daysInArabic[examDateObj.getDay()];
+
+        // --- Countdown Logic ---
+        function updateCountdown() {
+            const now = new Date();
+            // Set target to 00:00:00 of exam date for day calculation
+            const targetDate = new Date(examDateObj);
+            targetDate.setHours(0,0,0,0);
+            
+            // Reset current date to 00:00:00 for accurate day diff
+            const currentDate = new Date();
+            currentDate.setHours(0,0,0,0);
+
+            const diffTime = targetDate - currentDate;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+            let text = "";
+            let colorClass = "";
+
+            if (diffDays < 0) {
+                text = "انتهى";
+                colorClass = "text-red"; // Or neutral gray, but prompt only specified Red/Green logic. Let's use dark/gray or red. "انتهى" usually implies urgency passed. I'll stick to dark or red.
+            } else if (diffDays === 0) {
+                text = "اليوم";
+                colorClass = "text-red"; // Today is <= 3
+            } else if (diffDays === 1) {
+                text = "متبقي على الامتحان 1 يوم";
+                colorClass = "text-red"; // <= 3
+            } else if (diffDays <= 3) {
+                text = `متبقي على الامتحان ${diffDays} يوم`;
+                colorClass = "text-red";
+            } else {
+                text = `متبقي على الامتحان ${diffDays} يوم`;
+                colorClass = "text-green";
+            }
+
+            countdownTimer.textContent = text;
+            countdownTimer.className = "countdown-text " + colorClass;
+        }
+
+        updateCountdown();
+
+        // --- Search Logic ---
+        searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.trim().toLowerCase();
+            
+            resultsArea.innerHTML = '';
+
+            if (!query) {
+                // Do nothing or show empty state
+                return;
+            }
+
+            const isIDSearch = !isNaN(query); // Checks if query is numeric (ID search)
+
+            const filtered = studentsData.filter(student => {
+                if (isIDSearch) {
+                    // Exact match for ID
+                    return student.id === query;
+                } else {
+                    // Name search (3 chars or more)
+                    if (query.length < 3) return false;
+                    return student.name.toLowerCase().includes(query);
+                }
+            });
+
+            if (filtered.length === 0) {
+                resultsArea.innerHTML = '<div class="no-results">لا توجد نتائج مطابقة</div>';
+                return;
+            }
+
+            filtered.forEach(student => {
+                // Calculate Duration
+                const startMin = parseInt(student.start.split(':')[0]) * 60 + parseInt(student.start.split(' ')[0].split(':')[1]);
+                const endMin = parseInt(student.end.split(':')[0]) * 60 + parseInt(student.end.split(' ')[0].split(':')[1]);
+                // Handle AM/PM if necessary, but here input is 02:00 PM and 03:00 PM.
+                // Simple string parsing for duration since format is fixed 24h-ish with AM/PM
+                // 02:00 PM = 14:00. 
+                // Let's assume standard conversion is not strictly needed for "Duration" if we just do subtraction based on the string, 
+                // but since it's just 1 hour (fixed in data), we can hardcode or calc.
+                // Let's calc to be safe.
+                const durationMins = endMin - startMin; 
+                const durationStr = durationMins > 0 ? `${durationMins} دقيقة` : "60 دقيقة"; // Default to 60 based on data
+
+                const card = document.createElement('div');
+                card.className = 'student-card';
+                card.innerHTML = `
+                    <div class="info-grid">
+                        <div class="info-item full-width">
+                            <div class="student-name">${student.name}</div>
+                        </div>
+                        <div class="info-box">
+                            <span class="box-label">الرقم التعريفي</span>
+                            <span class="box-value">${student.id}</span>
+                        </div>
+                        <div class="info-box">
+                            <span class="box-label">رقم الجلوس</span>
+                            <span class="box-value">${student.sitNr}</span>
+                        </div>
+                        <div class="info-box">
+                            <span class="box-label">القاعة</span>
+                            <span class="box-value">${student.hall}</span>
+                        </div>
+                        <div class="info-box">
+                            <span class="box-label">البداية</span>
+                            <span class="box-value">${student.start}</span>
+                        </div>
+                        <div class="info-box">
+                            <span class="box-label">النهاية</span>
+                            <span class="box-value">${student.end}</span>
+                        </div>
+                        <div class="info-box">
+                            <span class="box-label">المدة</span>
+                            <span class="box-value">60 دقيقة</span>
+                        </div>
+                    </div>
+                `;
+                resultsArea.appendChild(card);
+            });
+        });
+
+    </script>
+</body>
+</html>
